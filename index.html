@@ -111,6 +111,14 @@ header p{margin:0;color:var(--mute)}
   .side{max-width:460px}
   .side .coach{max-width:none}
 }
+/* リアルタイム検討 */
+.livehd{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.livehd .mini{margin-left:auto}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--line);flex:none}
+.dot.on{background:#1f8a4c;animation:pulse 1.1s ease-in-out infinite}
+.dep{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
 /* 勝利演出 */
 .win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(90,14,6,.62),rgba(12,5,2,.88));animation:fadein .3s ease-out}
 .win[hidden]{display:none}
@@ -210,7 +218,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button id="sndBtn" aria-pressed="true">効果音：オン</button>
       </div>
       <div class="opts2">
-        <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級</option></select></label>
+        <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級（1手3秒）</option><option value="deep">長考（1手10秒）</option></select></label>
         <label>CPUの戦法<select id="stSel"><option value="random">おまかせ（毎局いろいろ）</option><optgroup label="居飛車"><option value="anaguma">居飛車穴熊</option><option value="funa">舟囲い急戦</option><option value="yagura">矢倉</option><option value="bogin">棒銀</option></optgroup><optgroup label="振り飛車"><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="naka">中飛車</option><option value="mukai">向かい飛車</option></optgroup><option value="none">エンジンにまかせる</option></select></label>
       </div>
       <p class="eng" id="engSt"></p>
@@ -443,7 +451,8 @@ function eLine(raw){
     if(typ==='mate'){const neg=val[0]==='-',n=Math.abs(parseInt(val,10))||0;cp=(neg?-1:1)*(32000-n);mate=(neg?-1:1)*n}
     else cp=parseInt(val,10)||0;
     c.lines[k-1]={cp,mate,depth:+(g('depth')||0),pv:t.slice(t.indexOf('pv')+1)};
-  }else if(line.startsWith('bestmove')){clearTimeout(c.tm);ENG.cur=null;c.done({best:line.split(/\s+/)[1],lines:c.lines.filter(Boolean)})}
+    if(c.onInfo)c.onInfo(c.lines);
+  }else if(line.startsWith('bestmove')){clearTimeout(c.tm);ENG.cur=null;c.done({best:line.split(/\s+/)[1],lines:c.lines.filter(Boolean),capped:!!c.capped})}
 }
 async function bootEngine(){
   if(!/^https?:$/.test(location.protocol)||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'){
@@ -473,12 +482,12 @@ function eSearch(o){
   const job=ENG.chain.then(()=>new Promise(done=>{
     if(ENG.st!=='ready'||(o.ok&&!o.ok()))return done(null);
     const time=typeof o.time==='function'?o.time():o.time;
-    const cur={lines:[],done};
-    cur.tm=setTimeout(()=>{if(ENG.cur===cur)eSend('stop')},time+6000);
+    const inf=time===Infinity,cur={lines:[],done,onInfo:o.onInfo};
+    cur.tm=inf?setTimeout(()=>{if(ENG.cur===cur){cur.capped=true;eSend('stop')}},o.maxMs||180000):setTimeout(()=>{if(ENG.cur===cur)eSend('stop')},time+6000);
     ENG.cur=cur;
     eSend('setoption name MultiPV value '+(o.mpv||1));
     eSend('position startpos'+(o.moves.length?' moves '+o.moves.join(' '):''));
-    eSend('go movetime '+time+(o.sm?' searchmoves '+o.sm.join(' '):''));
+    eSend('go '+(inf?'infinite':'movetime '+time)+(o.sm?' searchmoves '+o.sm.join(' '):''));
   }));
   ENG.chain=job.then(()=>{},()=>{});
   return job;
@@ -486,7 +495,7 @@ function eSearch(o){
 const eStop=()=>{if(ENG.cur&&ENG.mod)eSend('stop')};
 
 /* ---- CPUの強さと振り飛車の作戦 ---- */
-const LV={coach:{time:700,mpv:4,slack:180,name:'指導'},strong:{time:1200,mpv:1,slack:0,name:'強い'},pro:{time:3000,mpv:1,slack:0,name:'プロ級'}};
+const LV={coach:{time:700,mpv:4,slack:180,name:'指導'},strong:{time:1200,mpv:1,slack:0,name:'強い'},pro:{time:3000,mpv:1,slack:0,name:'プロ級'},deep:{time:10000,mpv:1,slack:0,name:'長考'}};
 const PLAN_SLACK=120;
 const MINO=[['K','59','48'],['K','48','38'],['K','38','28'],['S','39','38'],['P','17','16']];
 const PLANS={
@@ -517,14 +526,14 @@ let S,mode='cpu1';
 const isCpu=o=>(mode==='cpu1'&&o===1)||(mode==='cpu0'&&o===0);
 const pref=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
 const setPref=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-$('lvSel').value=pref('shogi.lv','pro');$('stSel').value=pref('shogi.st','random');
+$('lvSel').value=pref('shogi.lv','pro');let showLive=pref('shogi.live','1')==='1';$('stSel').value=pref('shogi.st','random');
 function newGame(){
   const b=Array.from({length:9},()=>Array(9).fill(null)),back='LNSGKGSNL';
   for(let c=0;c<9;c++){b[0][c]={t:back[c],o:1,p:false};b[8][c]={t:back[c],o:0,p:false};b[2][c]={t:'P',o:1,p:false};b[6][c]={t:'P',o:0,p:false}}
   b[1][1]={t:'R',o:1,p:false};b[1][7]={t:'B',o:1,p:false};b[7][1]={t:'B',o:0,p:false};b[7][7]={t:'R',o:0,p:false};
   closeWin();eStop();
   let st=$('stSel').value;if(st==='random'){const k=Object.keys(PLANS).concat('none');st=k[Math.random()*k.length|0]}
-  S={b,h:[{},{}],turn:0,hist:[],kifu:[],usi:[],an:[],evals:[],rev:[],last:null,over:null,sel:null,promo:null,thinking:false,hint:false,arrow:null,
+  S={b,h:[{},{}],turn:0,hist:[],kifu:[],usi:[],an:[],evals:[],rev:[],last:null,over:null,sel:null,promo:null,thinking:false,live:null,arrow:null,
      flip:mode==='cpu0',level:$('lvSel').value,style:st};
   S.legal=legal(S.b,S.h,0);render();drive();
 }
@@ -573,7 +582,7 @@ function commit(m){
   S.hist.push({b:S.b,h:S.h,turn:o,last:S.last,legal:S.legal});
   S.usi.push(toUSI(m));
   [S.b,S.h]=play(S.b,S.h,m,o);
-  S.kifu.push(rec);S.last=m;S.turn=1-o;S.sel=null;S.promo=null;S.hint=false;S.arrow=null;
+  S.kifu.push(rec);S.last=m;S.turn=1-o;S.sel=null;S.promo=null;S.live=null;S.arrow=null;
   S.legal=legal(S.b,S.h,S.turn);
   if(!S.legal.length)S.over={w:o,why:'詰み'};
   eStop();clack();render(true);
@@ -588,18 +597,36 @@ function drive(){
     else cpuBuiltin();
   }else if(ENG.st==='ready')analyzeHere();
 }
+/* その場で最善手を更新し続ける（思考中の情報を0.25秒ごとに反映） */
+function liveFeed(g,ply,sn,who){
+  let raw=null,t=null;
+  const flush=()=>{t=null;if(S!==g||!raw)return;
+    const sg=sn.turn?-1:1;
+    const lines=raw.filter(l=>l&&l.pv&&l.pv.length).map(l=>{const pv=pvJP(sn,l.pv,5);return pv.length?{usi:l.pv[0],cp:l.cp*sg,jp:pv[0],pv,depth:l.depth}:null}).filter(Boolean);
+    if(!lines.length)return;
+    S.live={ply,who,lines,depth:Math.max(...lines.map(l=>l.depth||0)),running:true};
+    if(S.kifu.length===ply)S.evals[ply]=lines[0].cp;
+    refreshLive();
+  };
+  return lines=>{raw=lines.slice();if(!t)t=setTimeout(flush,250)};
+}
+function refreshLive(){renderCoach();drawGraph();updateArrow()}
+function updateArrow(){const bd=$('board'),old=bd.querySelector('.arrows');if(old)old.remove();bd.insertAdjacentHTML('beforeend',arrowSVG(S.flip?1:0))}
 function analyzeHere(){
-  const g=S,ply=S.kifu.length;if(S.an[ply])return;
-  const sn=snap(),moves=S.usi.slice(),key=moves.join(' ');
-  eSearch({moves,mpv:3,time:()=>S.usi.length>ply?400:1500,ok:()=>S===g&&S.usi.slice(0,ply).join(' ')===key&&!S.an[ply]})
-    .then(res=>{if(S!==g||!res||S.usi.slice(0,ply).join(' ')!==key)return;store(ply,res,sn);render()});
+  const g=S,ply=S.kifu.length,sn=snap(),moves=S.usi.slice(),key=moves.join(' ');
+  S.live={ply,who:'you',lines:S.an[ply]?S.an[ply].lines:[],depth:0,running:true};
+  eSearch({moves,mpv:3,time:()=>S.usi.length>ply?400:Infinity,maxMs:180000,onInfo:liveFeed(g,ply,sn,'you'),ok:()=>S===g&&S.usi.slice(0,ply).join(' ')===key})
+    .then(res=>{if(S!==g||!res||S.usi.slice(0,ply).join(' ')!==key)return;store(ply,res,sn);
+      if(S.live&&S.live.ply===ply){S.live.running=false;S.live.capped=!!res.capped;if(S.an[ply])S.live.lines=S.an[ply].lines}
+      if(S.kifu.length===ply)refreshLive();else render()});
 }
 function cpuEngine(){
   const g=S,ply=S.kifu.length,lv=LV[S.level]||LV.pro,plan=planMove(),pu=plan&&toUSI(plan),sn=snap(),moves=S.usi.slice();
   const ok=()=>S===g&&S.kifu.length===ply&&!S.over;
   S.thinking=true;render();
   (async()=>{
-    const res=await eSearch({moves,time:lv.time,mpv:Math.max(lv.mpv,pu?4:1),ok});
+    S.live={ply,who:'cpu',lines:[],depth:0,running:true};
+    const res=await eSearch({moves,time:lv.time,mpv:Math.max(lv.mpv,pu?4:1),ok,onInfo:liveFeed(g,ply,sn,'cpu')});
     if(!ok())return;
     if(!res||!res.best){S.thinking=false;cpuBuiltin();return}
     store(ply,res,sn);
@@ -628,7 +655,7 @@ function undo(){
   n=Math.min(n,S.hist.length);
   for(let i=0;i<n;i++){const st=S.hist.pop();S.b=st.b;S.h=st.h;S.turn=st.turn;S.last=st.last;S.legal=st.legal;S.kifu.pop();S.usi.pop()}
   const ply=S.kifu.length;S.an.length=Math.min(S.an.length,ply+1);S.evals.length=Math.min(S.evals.length,ply+1);S.rev.length=Math.min(S.rev.length,ply);
-  S.over=null;S.sel=null;S.promo=null;S.hint=false;S.arrow=null;render();drive();
+  S.over=null;S.sel=null;S.promo=null;S.live=null;S.arrow=null;render();drive();
 }
 
 /* ---- 表示 ---- */
@@ -650,12 +677,13 @@ function renderCoach(){
       h+='</div>'}
     else h+=`<div class="rv"><span class="cnote">${esc(S.kifu[ri])} を判定中…</span></div>`;
   }
-  if(!S.over&&!isCpu(S.turn)){
-    if(!S.hint)h+=`<button class="hintbtn" id="hintBtn">ヒント（候補手を見る）</button>`;
-    else{const an=S.an[ply];
-      h+=an?`<ol class="cands">${an.lines.map((l,i)=>`<li><b>${i+1}</b><span class="cm">${esc(l.jp)}</span><span class="ce">${fmtEv(l.cp*p)}</span><small>${esc(l.pv.slice(1).join(' '))}</small></li>`).join('')}</ol>`:'<p class="cnote">候補手を考えています…</p>';
-      h+=`<button class="hintbtn" id="hintBtn">ヒントを閉じる</button>`;
-    }
+  if(!S.over){
+    const L=S.live&&S.live.ply===ply?S.live:null,lines=L&&L.lines.length?L.lines:(S.an[ply]?S.an[ply].lines:null),cpu=isCpu(S.turn);
+    h+=`<div class="livehd"><span class="dot${L&&L.running?' on':''}"></span><b>${cpu?'CPUの読み':'AIの検討'}</b><span class="dep">${L&&L.depth?'深さ '+L.depth:L&&L.running?'考え中…':''}</span><button class="mini" data-act="live">${showLive?'読み筋を隠す':'読み筋を表示'}</button></div>`;
+    if(!showLive)h+=`<p class="cnote">読み筋は隠しています（評価値と指し手の判定は表示されます）</p>`;
+    else if(lines)h+=`<ol class="cands">${lines.slice(0,3).map((l,i)=>`<li><b>${i+1}</b><span class="cm">${esc(l.jp)}</span><span class="ce">${fmtEv(l.cp*p)}</span><small>${esc(l.pv.slice(1).join(' '))}</small></li>`).join('')}</ol>`;
+    else h+=`<p class="cnote">${cpu?'CPUが考えています…':'AIが考えています…'}</p>`;
+    if(L&&!L.running&&L.capped&&!cpu)h+=`<button class="hintbtn" data-act="resume">検討を再開（3分たったので一時停止しました）</button>`;
   }
   box.innerHTML=h;
 }
@@ -669,7 +697,8 @@ function drawGraph(){
 }
 const pieceHTML=(pc,rot,x)=>`<span class="pw${rot?' g':''}${x?' '+x:''}"><span class="pc${pc.p?' pro':''}">${glyph(pc)}</span></span>`;
 function arrowSVG(v){
-  const u=S.arrow;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
+  const L=S.live&&S.live.ply===S.kifu.length&&!S.over&&showLive&&S.live.lines.length?S.live.lines[0].usi:null;
+  const u=S.arrow||L;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
   if(u[1]==='*')return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><circle cx="${vx(t.c)}" cy="${vy(t.r)}" r="40" class="ar"/><text x="${vx(t.c)}" y="${vy(t.r)-50}" class="at">打</text></svg>`;
   const f=usiSq(u.slice(0,2));
   return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(29,95,209,.85)"/></marker></defs><line x1="${vx(f.c)}" y1="${vy(f.r)}" x2="${vx(t.c)}" y2="${vy(t.r)}" class="al" marker-end="url(#ah)"/></svg>`;
@@ -734,10 +763,14 @@ $('board').addEventListener('click',e=>{
   }
   S.sel=pc&&pc.o===S.turn&&!(S.sel&&!S.sel.drop&&S.sel.r===r&&S.sel.c===c)?{r,c}:null;render();
 });
-$('coach').addEventListener('click',e=>{
-  const a=e.target.closest('[data-arrow]');if(a){S.arrow=S.arrow===a.dataset.arrow?null:a.dataset.arrow;render();return}
-  if(e.target.closest('#hintBtn')){S.hint=!S.hint;const an=S.an[S.kifu.length];S.arrow=S.hint&&an?an.lines[0].usi:null;render()}
-});
+const coachAct=e=>{
+  const a=e.target.closest('[data-arrow]');if(a){e.preventDefault();S.arrow=S.arrow===a.dataset.arrow?null:a.dataset.arrow;refreshLive();return}
+  const b=e.target.closest('[data-act]');if(!b)return;e.preventDefault();
+  if(b.dataset.act==='live'){showLive=!showLive;setPref('shogi.live',showLive?'1':'0');refreshLive()}
+  else if(b.dataset.act==='resume'){eStop();analyzeHere();refreshLive()}
+};
+$('coach').addEventListener('pointerdown',e=>{if(e.button===0)coachAct(e)});
+$('coach').addEventListener('click',e=>{if(e.detail===0)coachAct(e)});
 const standClick=e=>{const b=e.target.closest('.hp');if(!b||b.disabled||S.promo)return;const t=b.dataset.t;S.sel=S.sel&&S.sel.drop===t?null:{drop:t};render()};
 $('standTop').addEventListener('click',standClick);$('standBot').addEventListener('click',standClick);
 $('promoOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;commit(S.promo[b.dataset.p==='1'?0:1])});
