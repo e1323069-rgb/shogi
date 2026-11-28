@@ -17,7 +17,7 @@
    PICTURE: 盤そのもの。木目の盤、五角形の駒、星
    COLOUR and TYPE: 榧の黄土・墨・朱の成駒 / しっぽり明朝の駒文字 + Noto Sans JP
    LAYOUT: 盤と駒台が主役、右に状況・操作・棋譜。860px以下は縦積み */
-:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15120e);--ink:light-dark(#1b1712,#eee7da);--mute:light-dark(#6b6357,#a89f90);--panel:light-dark(#ffffff,#211c16);--line:light-dark(#ddd6ca,#3a3229);--red:#b3261e;--wood:#e4bb6c;--grid:#3b2a14;--cell:clamp(30px,calc((100vw - 40px)/9.9),58px);--ch:calc(var(--cell)*1.09)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15120e);--ink:light-dark(#1b1712,#eee7da);--mute:light-dark(#6b6357,#a89f90);--panel:light-dark(#ffffff,#211c16);--line:light-dark(#ddd6ca,#3a3229);--red:#b3261e;--wood:#e4bb6c;--grid:#3b2a14;--cell:clamp(28px,min(calc((100vw - 40px)/9.9),calc((100dvh - 130px)/12.3)),58px);--ch:calc(var(--cell)*1.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
@@ -94,6 +94,23 @@ header p{margin:0;color:var(--mute)}
 .gfig .g0{stroke:var(--line);stroke-width:1}.gfig .gl{fill:none;stroke:#e8920e;stroke-width:2}.gfig .ga{fill:rgba(244,163,22,.18)}
 .gempty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--mute);text-align:center}
 .kifu em{font-style:normal;font-weight:700;color:var(--q);margin-left:2px}
+
+/* 横長の画面：駒台を盤の左右に置き、盤を画面の高さに収める */
+@media (min-width:900px),(orientation:landscape) and (min-width:640px){
+  :root{--cell:clamp(28px,min(calc((100dvh - 48px)/10.1),calc((100vw - 470px)/12.6)),80px)}
+  header.band{display:none}
+  .game.band{padding-top:12px;padding-bottom:12px;grid-template-columns:auto minmax(320px,1fr);max-width:none}
+  .play{display:grid;grid-template-columns:auto auto auto;align-items:start;gap:10px;position:sticky;top:12px;margin:0}
+  .play .stand{flex-direction:column;flex-wrap:nowrap;width:calc(var(--cell)*1.5);min-width:0;min-height:calc(var(--cell)*4.2);padding:10px 4px;gap:4px;justify-content:flex-start}
+  .play .stand .who{margin:0 0 4px;text-align:center;font-size:12px;white-space:normal;line-height:1.3}
+  .play .stand .empty{font-size:12px;text-align:center}
+  #standTop{grid-column:1;grid-row:1;align-self:start;margin-top:22px}
+  .bw{grid-column:2;grid-row:1}
+  #standBot{grid-column:3;grid-row:1;align-self:end;flex-direction:column-reverse}
+  #standBot .who{margin:4px 0 0}
+  .side{max-width:460px}
+  .side .coach{max-width:none}
+}
 /* 勝利演出 */
 .win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(90,14,6,.62),rgba(12,5,2,.88));animation:fadein .3s ease-out}
 .win[hidden]{display:none}
@@ -176,7 +193,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
     <div class="stand bot" id="standBot"></div>
     <div class="coach" id="coach" aria-live="polite"></div>
   </section>
-  <aside class="side">
+  <aside class="side" id="side">
     <div class="card"><div class="status" id="status" aria-live="polite"></div></div>
     <div class="card">
       <h2>対局モード</h2>
@@ -743,6 +760,9 @@ $('previewBtn').addEventListener('click',()=>{
   clearTimeout(winT);winT=setTimeout(()=>{w.hidden=false;$('againBtn').focus();fireworks();const gm=document.querySelector('.game');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake')},650);
 });
 const gro=new ResizeObserver(()=>drawGraph());gro.observe($('graph'));
+const wideMQ=matchMedia('(min-width:900px),(orientation:landscape) and (min-width:640px)');
+const placeCoach=()=>{const c=$('coach');if(wideMQ.matches)$('side').prepend(c);else $('standBot').after(c)};
+wideMQ.addEventListener('change',placeCoach);placeCoach();
 newGame();
 
 /* ---- オフライン対応 + 解析エンジン用の分離モード（サービスワーカー） ---- */
