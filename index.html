@@ -17,7 +17,7 @@
    PICTURE: 盤そのもの。木目の盤、五角形の駒、星
    COLOUR and TYPE: 榧の黄土・墨・朱の成駒 / しっぽり明朝の駒文字 + Noto Sans JP
    LAYOUT: 盤と駒台が主役、右に状況・操作・棋譜。860px以下は縦積み */
-:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15120e);--ink:light-dark(#1b1712,#eee7da);--mute:light-dark(#6b6357,#a89f90);--panel:light-dark(#ffffff,#211c16);--line:light-dark(#ddd6ca,#3a3229);--red:#b3261e;--wood:#e4bb6c;--grid:#3b2a14;--cell:clamp(28px,min(calc((100vw - 40px)/9.9),calc((100dvh - 130px)/12.3)),58px);--ch:calc(var(--cell)*1.09)}
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#15120e);--ink:light-dark(#1b1712,#eee7da);--mute:light-dark(#6b6357,#a89f90);--panel:light-dark(#ffffff,#211c16);--line:light-dark(#ddd6ca,#3a3229);--red:#b3261e;--wood:#e4bb6c;--grid:#3b2a14;--cell:clamp(28px,min(calc((100vw - 40px)/10.5),calc((100dvh - 150px)/12.9)),58px);--ch:calc(var(--cell)*1.09)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
@@ -27,20 +27,20 @@ h1{font:800 clamp(32px,5vw,44px)/1.05 'Shippori Mincho B1',serif;margin:0 0 6px}
 header p{margin:0;color:var(--mute)}
 .game{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
 .play{display:flex;flex-direction:column;gap:10px;width:max-content;max-width:100%}
-.stand{display:flex;align-items:center;gap:6px;min-height:calc(var(--cell)*1.25);padding:6px 10px;border-radius:6px;background:linear-gradient(180deg,#c99650,#b9853f);box-shadow:inset 0 -2px 0 rgba(0,0,0,.18);width:max-content;min-width:min(100%,calc(var(--cell)*5.5));flex-wrap:wrap}
+.stand{display:flex;align-items:center;gap:6px;min-height:calc(var(--cell)*1.25);padding:6px 10px;border-radius:5px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.11 0.006' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.24  0 0 0 0 0.06  0 0 0 0.55 -0.12'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),linear-gradient(165deg,#c98d4a,#b07534 55%,#9a6227);background-size:360px 360px,auto;box-shadow:inset 0 1px 0 rgba(255,225,170,.45),inset 0 0 0 1px rgba(60,30,5,.35),0 5px 0 #6e4116,0 10px 18px rgba(30,15,0,.35);width:max-content;min-width:min(100%,calc(var(--cell)*5.5));flex-wrap:wrap}
 .stand.bot{align-self:flex-end}
-.stand .who{font-size:13px;color:#3a240c;font-weight:700;margin-inline-end:4px;white-space:nowrap}
-.stand .empty{font-size:13px;color:#5a3c17}
+.stand .who{font-size:13px;color:#2a1504;text-shadow:0 1px 0 rgba(255,220,160,.35);font-weight:700;margin-inline-end:4px;white-space:nowrap}
+.stand .empty{font-size:13px;color:#3d2208}
 .stand.turn{outline:3px solid var(--red);outline-offset:2px}
 .hp{position:relative;border:0;background:none;padding:0;width:calc(var(--cell)*.82);height:calc(var(--cell)*.9);display:grid;place-items:center;cursor:pointer;border-radius:4px}
 .hp:disabled{cursor:default}
 .hp.sel{background:rgba(255,236,140,.75)}
 .hp .n{position:absolute;right:-6px;bottom:-4px;background:var(--grid);color:#fff;font:700 12px/1 'Noto Sans JP';padding:3px 5px;border-radius:9px}
-.bw{display:grid;grid-template-columns:auto auto;position:relative}
-.files{display:grid;grid-template-columns:repeat(9,var(--cell));text-align:center;font-size:13px;color:var(--mute);padding:0 2px}
-.ranks{display:grid;grid-template-rows:repeat(9,var(--ch));align-items:center;font-size:13px;color:var(--mute);padding:2px 0 2px 6px;font-family:'Shippori Mincho B1',serif}
-.board{position:relative;display:grid;grid-template-columns:repeat(9,var(--cell));grid-template-rows:repeat(9,var(--ch));border:2px solid var(--grid);background:repeating-linear-gradient(97deg,rgba(150,95,25,.08) 0 3px,transparent 3px 11px),linear-gradient(160deg,#ecc77d,var(--wood) 55%,#d8a95a);box-shadow:0 10px 24px rgba(40,25,5,.28)}
-.sq{position:relative;display:grid;place-items:center;border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);cursor:pointer;padding:0;background:none;font:inherit}
+.bw{--rim:calc(var(--cell)*.2);display:grid;grid-template-columns:auto auto;position:relative;padding:calc(var(--rim)*.35) calc(var(--rim)*.6) var(--rim) var(--rim);border-radius:3px;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='480' height='480'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.11 0.006' numOctaves='4' seed='7'/><feColorMatrix values='0 0 0 0 0.42  0 0 0 0 0.24  0 0 0 0 0.06  0 0 0 0.55 -0.12'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),radial-gradient(140% 90% at 30% 10%,rgba(255,236,190,.55),transparent 60%),linear-gradient(170deg,#f1cd86,#e3b466 45%,#d5a053);background-size:480px 480px,auto,auto;box-shadow:inset 0 1px 0 rgba(255,248,225,.7),inset 0 -1px 0 rgba(120,70,20,.35),0 calc(var(--cell)*.16) 0 #a96f2f,0 calc(var(--cell)*.16 + 2px) 0 #6c4216,0 calc(var(--cell)*.16 + 16px) 30px rgba(35,18,2,.45)}
+.files{display:grid;grid-template-columns:repeat(9,var(--cell));text-align:center;font:700 13px/1.6 'Shippori Mincho B1',serif;color:#4a2c0c;padding:0 2px}
+.ranks{display:grid;grid-template-rows:repeat(9,var(--ch));align-items:center;font:700 13px 'Shippori Mincho B1',serif;color:#4a2c0c;padding:2px 0 2px 6px}
+.board{position:relative;display:grid;grid-template-columns:repeat(9,var(--cell));grid-template-rows:repeat(9,var(--ch));border:2px solid #24160a;background:transparent;box-shadow:0 0 0 1px rgba(255,240,205,.35)}
+.sq{position:relative;display:grid;place-items:center;border-right:1px solid rgba(36,22,8,.82);border-bottom:1px solid rgba(36,22,8,.82);cursor:pointer;padding:0;background:none;font:inherit}
 .sq:nth-child(9n){border-right:0}.sq:nth-child(n+73){border-bottom:0}
 .sq.last{background:rgba(205,120,30,.32)}.sq.from{background:rgba(205,120,30,.14)}
 .sq.chk{background:rgba(179,38,30,.42)}
@@ -48,15 +48,18 @@ header p{margin:0;color:var(--mute)}
 .sq.can::after{content:'';position:absolute;width:26%;height:24%;border-radius:50%;background:rgba(30,70,170,.42);pointer-events:none}
 .sq.can.cap::after{width:88%;height:88%;background:none;border:3px solid rgba(179,38,30,.7);border-radius:5px}
 .sq:focus-visible,.hp:focus-visible,button:focus-visible{outline:3px solid #1d5fd1;outline-offset:-3px}
-.hoshi{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--grid);pointer-events:none}
-.pw{--r:0deg;width:86%;height:92%;display:block;filter:drop-shadow(0 1.5px 1px rgba(40,20,0,.5));pointer-events:none;transform:rotate(var(--r))}
+.hoshi{position:absolute;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:#24160a;pointer-events:none}
+.pw{--r:0deg;--k:1;position:relative;width:calc(86% * var(--k));height:calc(92% * var(--k));display:block;filter:drop-shadow(0 2px 1.5px rgba(30,14,0,.5)) drop-shadow(0 0 .5px rgba(30,14,0,.6));pointer-events:none;transform:rotate(var(--r))}
+.pw::before{content:'';position:absolute;inset:0;transform:translateY(6%);clip-path:polygon(50% 0,85% 13%,100% 100%,0 100%,15% 13%);background:linear-gradient(90deg,#9c6a2f,#c48f4c 50%,#9c6a2f)}
+.pw.g::before{transform:translateY(-6%)}
+.pw.tK{--k:1.04}.pw.tR,.pw.tB{--k:1}.pw.tG,.pw.tS{--k:.97}.pw.tN{--k:.94}.pw.tL{--k:.92}.pw.tP{--k:.9}
 .pw.g{--r:180deg}
 .pw.fall{transform:rotate(calc(var(--r) + 78deg)) translateY(-8%);opacity:.75}
 .pw.fall.anim{animation:topple .7s cubic-bezier(.55,0,.75,1.5) both}
 @keyframes topple{0%{transform:rotate(var(--r));opacity:1}30%{transform:rotate(calc(var(--r) - 12deg))}100%{transform:rotate(calc(var(--r) + 78deg)) translateY(-8%);opacity:.75}}
-.pc{width:100%;height:100%;display:grid;place-items:center;padding-top:14%;clip-path:polygon(50% 0,85% 13%,100% 100%,0 100%,15% 13%);background:linear-gradient(172deg,#f8e6b4,#e6c27a 65%,#d6ab5f);font:800 calc(var(--cell)*.5)/1 'Shippori Mincho B1',serif;color:#1a120a}
-.pc.pro{color:var(--red)}
-.hp .pc{font-size:calc(var(--cell)*.44)}
+.pc{position:relative;width:100%;height:100%;display:grid;place-items:center;padding-top:15%;clip-path:polygon(50% 0,85% 13%,100% 100%,0 100%,15% 13%);background:linear-gradient(180deg,rgba(255,250,232,.75),rgba(255,250,232,0) 16%),radial-gradient(120% 85% at 28% 12%,rgba(255,252,236,.55),transparent 58%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.02 0.35' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.32  0 0 0 0 0.1  0 0 0 0.35 -0.08'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),linear-gradient(176deg,#fbe8bb,#f0d18f 52%,#dfb46a);background-size:auto,auto,90px 90px,auto;font:800 calc(var(--cell)*.5*var(--k))/1 'Shippori Mincho B1',serif;color:#120a03;text-shadow:0 1px 0 rgba(255,244,210,.75),0 -.5px 0 rgba(0,0,0,.35)}
+.pc.pro{color:#b81d14;text-shadow:0 1px 0 rgba(255,236,200,.7),0 0 1px rgba(120,0,0,.4)}
+.hp .pc{font-size:calc(var(--cell)*.44*var(--k))}
 .drop .pw{animation:put .18s ease-out}
 @keyframes put{from{transform:rotate(var(--r)) scale(1.15) translateY(-3px)}}
 .btns #sndBtn{grid-column:1/-1;min-height:40px;font-size:14px}
@@ -97,7 +100,7 @@ header p{margin:0;color:var(--mute)}
 
 /* 横長の画面：駒台を盤の左右に置き、盤を画面の高さに収める */
 @media (min-width:900px),(orientation:landscape) and (min-width:640px){
-  :root{--cell:clamp(28px,min(calc((100dvh - 48px)/10.1),calc((100vw - 470px)/12.6)),80px)}
+  :root{--cell:clamp(28px,min(calc((100dvh - 56px)/10.75),calc((100vw - 470px)/13.2)),80px)}
   header.band{display:none}
   .game.band{padding-top:12px;padding-bottom:12px;grid-template-columns:auto minmax(320px,1fr);max-width:none}
   .play{display:grid;grid-template-columns:auto auto auto;align-items:start;gap:10px;position:sticky;top:12px;margin:0}
@@ -695,7 +698,7 @@ function drawGraph(){
   const area=pts.length?line+`L${pts[pts.length-1][0].toFixed(1)} ${H/2}L${pts[0][0].toFixed(1)} ${H/2}Z`:'';
   el.innerHTML=`<svg width="${W}" height="${H}"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="g0"/>${pts.length?`<path d="${area}" class="ga"/><path d="${line}" class="gl"/>`:''}</svg>${pts.length?'':'<p class="gempty">対局が進むと形勢の推移が表示されます</p>'}`;
 }
-const pieceHTML=(pc,rot,x)=>`<span class="pw${rot?' g':''}${x?' '+x:''}"><span class="pc${pc.p?' pro':''}">${glyph(pc)}</span></span>`;
+const pieceHTML=(pc,rot,x)=>`<span class="pw t${pc.t}${rot?' g':''}${x?' '+x:''}"><span class="pc${pc.p?' pro':''}">${glyph(pc)}</span></span>`;
 function arrowSVG(v){
   const L=S.live&&S.live.ply===S.kifu.length&&!S.over&&showLive&&S.live.lines.length?S.live.lines[0].usi:null;
   const u=S.arrow||L;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
