@@ -54,9 +54,6 @@ header p{margin:0;color:var(--mute)}
 .pw.g::before{transform:translateY(-6%)}
 .pw.tK{--k:1.04}.pw.tR,.pw.tB{--k:1}.pw.tG,.pw.tS{--k:.97}.pw.tN{--k:.94}.pw.tL{--k:.92}.pw.tP{--k:.9}
 .pw.g{--r:180deg}
-.pw.fall{transform:rotate(calc(var(--r) + 78deg)) translateY(-8%);opacity:.75}
-.pw.fall.anim{animation:topple .7s cubic-bezier(.55,0,.75,1.5) both}
-@keyframes topple{0%{transform:rotate(var(--r));opacity:1}30%{transform:rotate(calc(var(--r) - 12deg))}100%{transform:rotate(calc(var(--r) + 78deg)) translateY(-8%);opacity:.75}}
 .pc{position:relative;width:100%;height:100%;display:grid;place-items:center;padding-top:15%;clip-path:polygon(50% 0,85% 13%,100% 100%,0 100%,15% 13%);background:linear-gradient(180deg,rgba(255,250,232,.75),rgba(255,250,232,0) 16%),radial-gradient(120% 85% at 28% 12%,rgba(255,252,236,.55),transparent 58%),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.02 0.35' numOctaves='2' seed='3'/><feColorMatrix values='0 0 0 0 0.5  0 0 0 0 0.32  0 0 0 0 0.1  0 0 0 0.35 -0.08'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),linear-gradient(176deg,#fbe8bb,#f0d18f 52%,#dfb46a);background-size:auto,auto,90px 90px,auto;font:800 calc(var(--cell)*.5*var(--k))/1 'Shippori Mincho B1',serif;color:#120a03;text-shadow:0 1px 0 rgba(255,244,210,.75),0 -.5px 0 rgba(0,0,0,.35)}
 .pc.pro{color:#b81d14;text-shadow:0 1px 0 rgba(255,236,200,.7),0 0 1px rgba(120,0,0,.4)}
 .hp .pc{font-size:calc(var(--cell)*.44*var(--k))}
@@ -152,7 +149,7 @@ header p{margin:0;color:var(--mute)}
 @keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1)}}
 @keyframes shine{from{background-position:100% 0}to{background-position:-160% 0}}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
-@media(prefers-reduced-motion:reduce){.drop .pw,.pw.fall.anim,.rays,.shake{animation:none}.seal,.wtitle,.wsub,.streak,.wbtns{animation:fadein .3s both}.win .flash{display:none}}
+@media(prefers-reduced-motion:reduce){.drop .pw,.rays,.shake{animation:none}.seal,.wtitle,.wsub,.streak,.wbtns{animation:fadein .3s both}.win .flash{display:none}}
 .promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,4,.35);z-index:5}
 .promo[hidden]{display:none}
 .promo .box{background:var(--panel);color:var(--ink);border-radius:10px;padding:18px 20px;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center}
@@ -725,7 +722,7 @@ function render(anim){
     if(S.sel&&!S.sel.drop&&S.sel.r===r&&S.sel.c===c)cl.push('sel');
     if(can.has(k)){cl.push('can');if(pc)cl.push('cap')}
     const lab=FW[8-c]+KN[r]+(pc?(pc.o?'後手の':'先手の')+glyph(pc):'');
-    html+=`<button class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${lab}">${pc?pieceHTML(pc,pc.o!==v,S.over&&k===chk?(anim?'fall anim':'fall'):''):''}</button>`;
+    html+=`<button class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${lab}">${pc?pieceHTML(pc,pc.o!==v):''}</button>`;
   }
   for(const[a,b]of[[3,3],[3,6],[6,3],[6,6]])html+=`<span class="hoshi" style="left:calc(var(--cell)*${b});top:calc(var(--ch)*${a})"></span>`;
   html+=arrowSVG(v);
