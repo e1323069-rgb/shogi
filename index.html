@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="将棋">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 /* VOICE: 静かで端正、道場の対局盤
    IDEA: 榧の盤と駒台をそのまま画面に置く
@@ -60,6 +60,40 @@ header p{margin:0;color:var(--mute)}
 .drop .pw{animation:put .18s ease-out}
 @keyframes put{from{transform:rotate(var(--r)) scale(1.15) translateY(-3px)}}
 .btns #sndBtn{grid-column:1/-1;min-height:40px;font-size:14px}
+
+/* 指導パネル */
+.coach{width:100%;max-width:calc(var(--cell)*9 + 40px);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.coach:empty{display:none}
+.cnote{margin:0;font-size:14px;color:var(--mute)}
+.evrow{display:flex;align-items:center;gap:10px}
+.evnum{font:800 22px/1 'Shippori Mincho B1',serif;min-width:4.2em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.evbar{flex:1;height:10px;border-radius:5px;background:light-dark(#4a4038,#57493d);overflow:hidden}
+.evbar i{display:block;height:100%;background:linear-gradient(90deg,#f4a316,#ffd65a);transition:width .4s ease}
+.evlab{font-size:13px;color:var(--mute);white-space:nowrap}
+.rv{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:15px}
+.rv .mv{font-family:'Shippori Mincho B1',serif;font-size:17px}
+.rv .bst{font-size:14px;color:var(--mute)}.rv .bst b{margin-left:6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{padding:3px 10px;border-radius:999px;font:700 13px/1.4 'Noto Sans JP';color:#fff;background:var(--q)}
+.q-best{--q:#1f8a4c}.q-good{--q:#2c7a5a}.q-ok{--q:#6b7280}.q-dubious{--q:#c98200}.q-bad{--q:#d0461e}.q-blunder{--q:#a1121b}
+.mini{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px 'Noto Sans JP';cursor:pointer}
+.hintbtn{min-height:40px;border-radius:8px;border:1px dashed #1d5fd1;background:transparent;color:light-dark(#1d4fb0,#8fb4ff);font:700 14px 'Noto Sans JP';cursor:pointer}
+.cands{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.cands li{display:grid;grid-template-columns:1.4em auto 1fr;align-items:baseline;gap:2px 10px;padding:6px 8px;border-radius:6px;background:var(--bg)}
+.cands li:first-child{outline:2px solid rgba(29,95,209,.5)}
+.cands b{color:var(--mute);font-weight:500}.cands .cm{font:700 17px 'Shippori Mincho B1',serif}.cands .ce{text-align:right;font-variant-numeric:tabular-nums}
+.cands small{grid-column:2/-1;color:var(--mute);font-size:13px}
+.arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+.arrows .al{stroke:rgba(29,95,209,.8);stroke-width:16;stroke-linecap:round}
+.arrows .ar{fill:rgba(29,95,209,.18);stroke:rgba(29,95,209,.85);stroke-width:8}
+.arrows .at{font:700 40px 'Noto Sans JP';fill:#1d4fb0;text-anchor:middle}
+.opts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.opts2 label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.opts2 select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:500 15px 'Noto Sans JP';padding:0 8px}
+.eng{margin:10px 0 0;font-size:13px;color:var(--mute)}
+.gfig{position:relative;height:130px}.gfig svg{position:absolute;inset:0}
+.gfig .g0{stroke:var(--line);stroke-width:1}.gfig .gl{fill:none;stroke:#e8920e;stroke-width:2}.gfig .ga{fill:rgba(244,163,22,.18)}
+.gempty{position:absolute;inset:0;display:grid;place-items:center;margin:0;font-size:13px;color:var(--mute);text-align:center}
+.kifu em{font-style:normal;font-weight:700;color:var(--q);margin-left:2px}
 /* 勝利演出 */
 .win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(90,14,6,.62),rgba(12,5,2,.88));animation:fadein .3s ease-out}
 .win[hidden]{display:none}
@@ -140,6 +174,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       <div class="promo" id="promo" hidden><div class="box"><p>成りますか？</p><div class="opts" id="promoOpts"></div></div></div>
     </div>
     <div class="stand bot" id="standBot"></div>
+    <div class="coach" id="coach" aria-live="polite"></div>
   </section>
   <aside class="side">
     <div class="card"><div class="status" id="status" aria-live="polite"></div></div>
@@ -157,13 +192,20 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button id="resignBtn">投了</button>
         <button id="sndBtn" aria-pressed="true">効果音：オン</button>
       </div>
+      <div class="opts2">
+        <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級</option></select></label>
+        <label>CPUの戦法<select id="stSel"><option value="random">おまかせ（毎局いろいろ）</option><optgroup label="居飛車"><option value="anaguma">居飛車穴熊</option><option value="funa">舟囲い急戦</option><option value="yagura">矢倉</option><option value="bogin">棒銀</option></optgroup><optgroup label="振り飛車"><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="naka">中飛車</option><option value="mukai">向かい飛車</option></optgroup><option value="none">エンジンにまかせる</option></select></label>
+      </div>
+      <p class="eng" id="engSt"></p>
     </div>
+    <div class="card"><h2>形勢グラフ</h2><div class="gfig" id="graph"></div></div>
     <div class="card"><h2>棋譜</h2><ol class="kifu" id="kifu"></ol></div>
     <details><summary>対応しているルール</summary><ul>
       <li>全駒の動き、成り・不成の選択、強制成り</li>
       <li>持ち駒を打つ、二歩・打ち歩詰め・行き所のない駒の禁止</li>
       <li>王手放置の禁止、詰みの判定</li>
       <li>未対応：千日手・持将棋、棋譜の右・左・上・引表記</li>
+      <li>解析エンジン：やねうら王（GPLv3）＋ 水匠Petite評価関数</li>
     </ul></details>
     <div class="btns"><button id="previewBtn" style="grid-column:1/-1">勝利の演出をためしに見る</button></div>
   </aside>
@@ -363,33 +405,200 @@ function finish(){
 }
 function closeWin(){clearTimeout(winT);cancelAnimationFrame(fxRaf);$('win').hidden=true}
 
+/* ---- USI形式との変換 ---- */
+const RK='abcdefghi';
+const toUSI=m=>m.drop?`${m.drop}*${9-m.tc}${RK[m.tr]}`:`${9-m.fc}${RK[m.fr]}${9-m.tc}${RK[m.tr]}${m.promo?'+':''}`;
+const usiSq=s=>({c:9-(+s[0]),r:s.charCodeAt(1)-97});
+
+/* ---- 解析エンジン：やねうら王（水匠Petite評価関数, WebAssembly） ---- */
+const EBASE='https://cdn.jsdelivr.net/npm/@mizarjp/yaneuraou.k-p@7.6.3-alpha.0/lib/';
+const ENG={st:'off',why:'',mod:null,cur:null,wait:null,th:1,chain:Promise.resolve()};
+const eSend=c=>ENG.mod.postMessage(c);
+function eWait(tok,ms){return new Promise((ok,ng)=>{const t=setTimeout(()=>{ENG.wait=null;ng(new Error(tok+'待ちタイムアウト'))},ms);ENG.wait={tok,ok:()=>{clearTimeout(t);ENG.wait=null;ok()}}})}
+function eLine(raw){
+  const line=String(raw).trim();
+  if(ENG.wait&&line.startsWith(ENG.wait.tok)){ENG.wait.ok();return}
+  const c=ENG.cur;if(!c)return;
+  if(line.startsWith('info ')&&line.includes(' pv ')&&line.includes(' score ')&&!/bound/.test(line)){
+    const t=line.split(/\s+/),g=k=>{const i=t.indexOf(k);return i<0?null:t[i+1]};
+    const k=+(g('multipv')||1),si=t.indexOf('score'),typ=t[si+1],val=t[si+2]||'0';
+    let cp,mate=null;
+    if(typ==='mate'){const neg=val[0]==='-',n=Math.abs(parseInt(val,10))||0;cp=(neg?-1:1)*(32000-n);mate=(neg?-1:1)*n}
+    else cp=parseInt(val,10)||0;
+    c.lines[k-1]={cp,mate,depth:+(g('depth')||0),pv:t.slice(t.indexOf('pv')+1)};
+  }else if(line.startsWith('bestmove')){clearTimeout(c.tm);ENG.cur=null;c.done({best:line.split(/\s+/)[1],lines:c.lines.filter(Boolean)})}
+}
+async function bootEngine(){
+  if(!/^https?:$/.test(location.protocol)||!window.crossOriginIsolated||typeof SharedArrayBuffer==='undefined'){
+    ENG.st='na';
+    ENG.why=navigator.serviceWorker&&navigator.serviceWorker.controller?'このブラウザでは解析エンジンが使えないため、簡易CPUで対局します。':'解析エンジンはGitHub Pagesで公開したアプリ版で動きます（この画面では簡易CPU）。';
+    render();drive();return;
+  }
+  ENG.st='loading';render();
+  try{
+    const files=['yaneuraou.k-p.js','yaneuraou.k-p.wasm','yaneuraou.k-p.worker.js'];
+    const bufs=await Promise.all(files.map(f=>fetch(EBASE+f,{mode:'cors'}).then(r=>{if(!r.ok)throw new Error('ダウンロード失敗 '+r.status);return r.arrayBuffer()})));
+    const url=(b,t)=>URL.createObjectURL(new Blob([b],{type:t}));
+    const js=url(bufs[0],'text/javascript'),wasm=url(bufs[1],'application/wasm'),wk=url(bufs[2],'text/javascript');
+    await new Promise((ok,ng)=>{const s=document.createElement('script');s.src=js;s.onload=ok;s.onerror=()=>ng(new Error('スクリプト読込失敗'));document.head.appendChild(s)});
+    if(typeof window.YaneuraOu_K_P!=='function')throw new Error('エンジン本体が見つかりません');
+    const mod=await window.YaneuraOu_K_P({locateFile:f=>f.endsWith('.wasm')?wasm:f.endsWith('.worker.js')?wk:f,mainScriptUrlOrBlob:js});
+    ENG.mod=mod;mod.addMessageListener(eLine);
+    eSend('usi');await eWait('usiok',20000);
+    ENG.th=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
+    for(const[k,v]of[['Threads',ENG.th],['USI_Hash',64],['PvInterval',0],['ConsiderationMode','true'],['NetworkDelay',0],['NetworkDelay2',0]])eSend(`setoption name ${k} value ${v}`);
+    eSend('isready');await eWait('readyok',40000);
+    eSend('usinewgame');
+    ENG.st='ready';S.thinking=false;render();drive();
+  }catch(e){ENG.st='na';ENG.why='解析エンジンの読み込みに失敗したため、簡易CPUで対局します（'+e.message+'）。';S.thinking=false;render();drive()}
+}
+function eSearch(o){
+  const job=ENG.chain.then(()=>new Promise(done=>{
+    if(ENG.st!=='ready'||(o.ok&&!o.ok()))return done(null);
+    const time=typeof o.time==='function'?o.time():o.time;
+    const cur={lines:[],done};
+    cur.tm=setTimeout(()=>{if(ENG.cur===cur)eSend('stop')},time+6000);
+    ENG.cur=cur;
+    eSend('setoption name MultiPV value '+(o.mpv||1));
+    eSend('position startpos'+(o.moves.length?' moves '+o.moves.join(' '):''));
+    eSend('go movetime '+time+(o.sm?' searchmoves '+o.sm.join(' '):''));
+  }));
+  ENG.chain=job.then(()=>{},()=>{});
+  return job;
+}
+const eStop=()=>{if(ENG.cur&&ENG.mod)eSend('stop')};
+
+/* ---- CPUの強さと振り飛車の作戦 ---- */
+const LV={coach:{time:700,mpv:4,slack:180,name:'指導'},strong:{time:1200,mpv:1,slack:0,name:'強い'},pro:{time:3000,mpv:1,slack:0,name:'プロ級'}};
+const PLAN_SLACK=120;
+const MINO=[['K','59','48'],['K','48','38'],['K','38','28'],['S','39','38'],['P','17','16']];
+const PLANS={
+  anaguma:{name:'居飛車穴熊',steps:[['P','77','76'],['P','27','26'],['P','26','25'],['K','59','68'],['K','68','78'],['P','57','56'],['S','39','48'],['B','88','77'],['L','99','98'],['K','78','88'],['K','88','99'],['S','79','88'],['G','69','79'],['G','49','58']]},
+  yagura:{name:'矢倉',steps:[['P','77','76'],['S','79','68'],['P','67','66'],['S','68','77'],['P','27','26'],['G','69','78'],['K','59','69'],['G','49','58'],['G','58','67'],['K','69','79'],['P','57','56']]},
+  bogin:{name:'棒銀',steps:[['P','27','26'],['P','26','25'],['P','77','76'],['S','39','38'],['S','38','27'],['S','27','26'],['K','59','68'],['G','69','78']]},
+  funa:{name:'舟囲い急戦',steps:[['P','77','76'],['P','27','26'],['P','57','56'],['K','59','68'],['K','68','78'],['S','79','68'],['G','49','58'],['S','39','48'],['P','47','46'],['S','48','57']]},
+  shiken:{name:'四間飛車',steps:[['P','77','76'],['P','67','66'],['R','28','68'],...MINO,['G','69','58'],['S','79','78'],['S','78','67'],['P','47','46']]},
+  sanken:{name:'三間飛車',steps:[['P','77','76'],['P','67','66'],['R','28','78'],...MINO,['G','69','58'],['S','79','68'],['P','47','46']]},
+  naka:{name:'中飛車',steps:[['P','57','56'],['P','77','76'],['R','28','58'],...MINO,['S','79','68'],['G','69','78'],['P','47','46']]},
+  mukai:{name:'向かい飛車',steps:[['P','77','76'],['P','67','66'],['B','88','77'],['R','28','88'],...MINO,['G','69','58'],['S','79','78'],['P','47','46']]}
+};
+const planSq=(s,o)=>{let f=+s[0],k=+s[1];if(o){f=10-f;k=10-k}return{r:k-1,c:9-f}};
+function planMove(){
+  const pl=PLANS[S.style];if(!pl||S.kifu.length>=44)return null;
+  const o=S.turn;
+  if(!S.b.some(row=>row.some(q=>q&&q.o===o&&q.t==='R'&&!q.p)))return null;
+  for(const[t,f,to]of pl.steps){
+    const a=planSq(f,o),b=planSq(to,o),pc=S.b[a.r][a.c];
+    if(!pc||pc.o!==o||pc.t!==t||pc.p)continue;
+    const m=S.legal.find(x=>!x.drop&&x.fr===a.r&&x.fc===a.c&&x.tr===b.r&&x.tc===b.c&&!x.promo);
+    if(m)return m;
+  }
+  return null;
+}
+
 let S,mode='cpu1';
 const isCpu=o=>(mode==='cpu1'&&o===1)||(mode==='cpu0'&&o===0);
+const pref=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+const setPref=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+$('lvSel').value=pref('shogi.lv','pro');$('stSel').value=pref('shogi.st','random');
 function newGame(){
   const b=Array.from({length:9},()=>Array(9).fill(null)),back='LNSGKGSNL';
   for(let c=0;c<9;c++){b[0][c]={t:back[c],o:1,p:false};b[8][c]={t:back[c],o:0,p:false};b[2][c]={t:'P',o:1,p:false};b[6][c]={t:'P',o:0,p:false}}
   b[1][1]={t:'R',o:1,p:false};b[1][7]={t:'B',o:1,p:false};b[7][1]={t:'B',o:0,p:false};b[7][7]={t:'R',o:0,p:false};
-  closeWin();
-  S={b,h:[{},{}],turn:0,hist:[],kifu:[],last:null,over:null,sel:null,promo:null,thinking:false,flip:mode==='cpu0'};
-  S.legal=legal(S.b,S.h,0);render();maybeCpu();
+  closeWin();eStop();
+  let st=$('stSel').value;if(st==='random'){const k=Object.keys(PLANS).concat('none');st=k[Math.random()*k.length|0]}
+  S={b,h:[{},{}],turn:0,hist:[],kifu:[],usi:[],an:[],evals:[],rev:[],last:null,over:null,sel:null,promo:null,thinking:false,hint:false,arrow:null,
+     flip:mode==='cpu0',level:$('lvSel').value,style:st};
+  S.legal=legal(S.b,S.h,0);render();drive();
 }
-function notation(m,o){
-  const mk=o?'△':'▲',sq=S.last&&S.last.tr===m.tr&&S.last.tc===m.tc?'同':FW[8-m.tc]+KN[m.tr];
-  if(m.drop){const amb=S.legal.some(x=>!x.drop&&x.tr===m.tr&&x.tc===m.tc&&S.b[x.fr][x.fc].t===m.drop&&!S.b[x.fr][x.fc].p);return mk+sq+T[m.drop]+(amb?'打':'')}
-  const pc=S.b[m.fr][m.fc],nm=pc.p?PROMK[pc.t]:(pc.t==='K'?(o?'王':'玉'):T[pc.t]);
+const snap=()=>({b:S.b,h:S.h,last:S.last,legal:S.legal,turn:S.turn});
+function notationIn(s,m){
+  const o=s.turn,mk=o?'△':'▲',sq=s.last&&s.last.tr===m.tr&&s.last.tc===m.tc?'同':FW[8-m.tc]+KN[m.tr];
+  if(m.drop){const amb=s.legal.some(x=>!x.drop&&x.tr===m.tr&&x.tc===m.tc&&s.b[x.fr][x.fc].t===m.drop&&!s.b[x.fr][x.fc].p);return mk+sq+T[m.drop]+(amb?'打':'')}
+  const pc=s.b[m.fr][m.fc],nm=pc.p?PROMK[pc.t]:(pc.t==='K'?(o?'王':'玉'):T[pc.t]);
   return mk+sq+nm+(m.promo?'成':canPromote(pc,m.fr,m.tr,o)?'不成':'');
+}
+function pvJP(sn,pv,n){
+  const out=[];let s=sn;
+  for(let i=0;i<Math.min(n,pv.length);i++){
+    const m=s.legal.find(x=>toUSI(x)===pv[i]);if(!m)break;
+    out.push(notationIn(s,m));
+    if(i===n-1||i===pv.length-1)break;
+    const[nb,nh]=play(s.b,s.h,m,s.turn);s={b:nb,h:nh,last:m,turn:1-s.turn,legal:legal(nb,nh,1-s.turn,true)};
+  }
+  return out;
+}
+function grade(loss,isBest,missedMate){
+  if(isBest)return{lab:'最善手',cls:'best',sym:'!'};
+  if(missedMate)return{lab:'詰みを逃した',cls:'dubious',sym:'?!'};
+  if(loss<=40)return{lab:'好手',cls:'good',sym:''};
+  if(loss<=120)return{lab:'まずまず',cls:'ok',sym:''};
+  if(loss<=300)return{lab:'疑問手',cls:'dubious',sym:'?!'};
+  if(loss<=800)return{lab:'悪手',cls:'bad',sym:'?'};
+  return{lab:'大悪手',cls:'blunder',sym:'??'};
+}
+function review(ply){
+  if(ply<1)return;const a=S.an[ply-1],b=S.an[ply];if(!a||!b)return;
+  const sg=(ply-1)%2?-1:1,best=a.lines[0].cp*sg,after=b.lines[0].cp*sg,isBest=S.usi[ply-1]===a.lines[0].usi;
+  const missedMate=!isBest&&best>=31000&&after<31000&&after>=1500;
+  const loss=isBest?0:Math.max(0,Math.min(best,30000)-Math.max(Math.min(after,30000),-30000));
+  S.rev[ply-1]={...grade(loss,isBest,missedMate),loss,best:a.lines[0]};
+}
+function store(ply,res,sn){
+  const sg=sn.turn?-1:1;
+  const lines=res.lines.filter(l=>l.pv&&l.pv.length&&sn.legal.some(x=>toUSI(x)===l.pv[0])).map(l=>{const pv=pvJP(sn,l.pv,5);return{usi:l.pv[0],cp:l.cp*sg,mate:l.mate===null?null:l.mate*sg,jp:pv[0],pv,depth:l.depth}});
+  if(!lines.length)return;
+  S.an[ply]={lines};S.evals[ply]=lines[0].cp;
+  review(ply);if(S.an[ply+1])review(ply+1);
 }
 function commit(m){
   const o=S.turn,rec=notation(m,o);
   S.hist.push({b:S.b,h:S.h,turn:o,last:S.last,legal:S.legal});
+  S.usi.push(toUSI(m));
   [S.b,S.h]=play(S.b,S.h,m,o);
-  S.kifu.push(rec);S.last=m;S.turn=1-o;S.sel=null;S.promo=null;
+  S.kifu.push(rec);S.last=m;S.turn=1-o;S.sel=null;S.promo=null;S.hint=false;S.arrow=null;
   S.legal=legal(S.b,S.h,S.turn);
   if(!S.legal.length)S.over={w:o,why:'詰み'};
-  clack();render(true);
-  if(S.over)finish();else maybeCpu();
+  eStop();clack();render(true);
+  if(S.over){finish();if(ENG.st==='ready')analyzeHere()}else drive();
 }
-function maybeCpu(){
+const notation=(m,o)=>notationIn(snap(),m);
+function drive(){
+  if(!S||S.over)return;
+  if(isCpu(S.turn)){
+    if(ENG.st==='ready')cpuEngine();
+    else if(ENG.st==='loading'){S.thinking=true;render()}
+    else cpuBuiltin();
+  }else if(ENG.st==='ready')analyzeHere();
+}
+function analyzeHere(){
+  const g=S,ply=S.kifu.length;if(S.an[ply])return;
+  const sn=snap(),moves=S.usi.slice(),key=moves.join(' ');
+  eSearch({moves,mpv:3,time:()=>S.usi.length>ply?400:1500,ok:()=>S===g&&S.usi.slice(0,ply).join(' ')===key&&!S.an[ply]})
+    .then(res=>{if(S!==g||!res||S.usi.slice(0,ply).join(' ')!==key)return;store(ply,res,sn);render()});
+}
+function cpuEngine(){
+  const g=S,ply=S.kifu.length,lv=LV[S.level]||LV.pro,plan=planMove(),pu=plan&&toUSI(plan),sn=snap(),moves=S.usi.slice();
+  const ok=()=>S===g&&S.kifu.length===ply&&!S.over;
+  S.thinking=true;render();
+  (async()=>{
+    const res=await eSearch({moves,time:lv.time,mpv:Math.max(lv.mpv,pu?4:1),ok});
+    if(!ok())return;
+    if(!res||!res.best){S.thinking=false;cpuBuiltin();return}
+    store(ply,res,sn);
+    if(res.best==='resign'||res.best==='win'){S.thinking=false;S.over=res.best==='resign'?{w:1-S.turn,why:'投了'}:{w:S.turn,why:'入玉宣言'};render();finish();return}
+    const top=res.lines.length?res.lines[0].cp:0;let choice=res.best;
+    if(pu&&pu!==res.best){
+      const ln=res.lines.find(l=>l.pv[0]===pu);
+      if(ln){if(top-ln.cp<=PLAN_SLACK)choice=pu}
+      else{const r2=await eSearch({moves,time:500,mpv:1,sm:[pu],ok});if(!ok())return;if(r2&&r2.lines[0]&&r2.lines[0].pv[0]===pu&&top-r2.lines[0].cp<=PLAN_SLACK)choice=pu}
+    }else if(!pu&&lv.slack&&res.lines.length>1){const c=res.lines.filter(l=>l.cp>=top-lv.slack);choice=c[Math.random()*c.length|0].pv[0]}
+    const m=S.legal.find(x=>toUSI(x)===choice)||S.legal.find(x=>toUSI(x)===res.best);
+    S.thinking=false;
+    if(m)commit(m);else cpuBuiltin();
+  })();
+}
+function cpuBuiltin(){
   if(S.over||!isCpu(S.turn))return;
   S.thinking=true;render();
   const id=S;
@@ -397,14 +606,59 @@ function maybeCpu(){
 }
 function undo(){
   if(!S.hist.length||S.thinking)return;
-  closeWin();
+  closeWin();eStop();
   let n=mode==='pvp'?1:(isCpu(S.turn)?1:2);
   n=Math.min(n,S.hist.length);
-  for(let i=0;i<n;i++){const st=S.hist.pop();S.b=st.b;S.h=st.h;S.turn=st.turn;S.last=st.last;S.legal=st.legal;S.kifu.pop()}
-  S.over=null;S.sel=null;S.promo=null;render();maybeCpu();
+  for(let i=0;i<n;i++){const st=S.hist.pop();S.b=st.b;S.h=st.h;S.turn=st.turn;S.last=st.last;S.legal=st.legal;S.kifu.pop();S.usi.pop()}
+  const ply=S.kifu.length;S.an.length=Math.min(S.an.length,ply+1);S.evals.length=Math.min(S.evals.length,ply+1);S.rev.length=Math.min(S.rev.length,ply);
+  S.over=null;S.sel=null;S.promo=null;S.hint=false;S.arrow=null;render();drive();
+}
+
+/* ---- 表示 ---- */
+const persp=()=>mode==='cpu0'?-1:1;
+const youName=()=>mode==='pvp'?'先手':'あなた',themName=()=>mode==='pvp'?'後手':'相手';
+function fmtEv(cp){if(Math.abs(cp)>=31000)return(cp>0?'+':'−')+'詰み';return(cp>0?'+':cp<0?'−':'±')+Math.abs(cp)}
+function evWord(cp){const a=Math.abs(cp);if(a<200)return'互角';const who=cp>0?youName():themName();return who+(a<600?'やや有利':a<1500?'有利':a<3000?'優勢':'勝勢')}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function renderCoach(){
+  const box=$('coach'),ply=S.kifu.length,p=persp();
+  if(ENG.st!=='ready'){box.innerHTML=`<p class="cnote">${ENG.st==='loading'?'解析エンジンを準備しています…（初回は少し時間がかかります）':esc(ENG.why)}</p>`;return}
+  let k=ply;while(k>=0&&S.evals[k]===undefined)k--;
+  const ev=k>=0?S.evals[k]*p:null;
+  let h=`<div class="evrow"><span class="evnum">${ev===null?'…':fmtEv(ev)}</span><div class="evbar" aria-hidden="true"><i style="width:${ev===null?50:(50+50*Math.tanh(ev/1200)).toFixed(1)}%"></i></div><span class="evlab">${ev===null?'解析中':evWord(ev)}</span></div>`;
+  let ri=-1;for(let i=ply-1;i>=0;i--){if(!isCpu(i%2)){ri=i;break}}
+  if(ri>=0){const rv=S.rev[ri];
+    if(rv){h+=`<div class="rv"><span class="badge q-${rv.cls}">${rv.lab}</span><span class="mv">${esc(S.kifu[ri])}</span>`;
+      if(rv.cls!=='best')h+=`<span class="bst">最善は ${esc(rv.best.jp)}<b>${fmtEv(rv.best.cp*p)}</b></span><button class="mini" data-arrow="${esc(rv.best.usi)}">${S.arrow===rv.best.usi?'矢印を消す':'盤に表示'}</button>`;
+      h+='</div>'}
+    else h+=`<div class="rv"><span class="cnote">${esc(S.kifu[ri])} を判定中…</span></div>`;
+  }
+  if(!S.over&&!isCpu(S.turn)){
+    if(!S.hint)h+=`<button class="hintbtn" id="hintBtn">ヒント（候補手を見る）</button>`;
+    else{const an=S.an[ply];
+      h+=an?`<ol class="cands">${an.lines.map((l,i)=>`<li><b>${i+1}</b><span class="cm">${esc(l.jp)}</span><span class="ce">${fmtEv(l.cp*p)}</span><small>${esc(l.pv.slice(1).join(' '))}</small></li>`).join('')}</ol>`:'<p class="cnote">候補手を考えています…</p>';
+      h+=`<button class="hintbtn" id="hintBtn">ヒントを閉じる</button>`;
+    }
+  }
+  box.innerHTML=h;
+}
+function drawGraph(){
+  const el=$('graph');if(!el||!S)return;const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+  const p=persp(),n=Math.max(S.kifu.length,20),pts=[];
+  for(let i=0;i<=S.kifu.length;i++)if(S.evals[i]!==undefined){const v=Math.max(-2000,Math.min(2000,S.evals[i]*p));pts.push([i/n*W,H/2-v/2000*(H/2-6)])}
+  const line=pts.map((q,i)=>(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)).join('');
+  const area=pts.length?line+`L${pts[pts.length-1][0].toFixed(1)} ${H/2}L${pts[0][0].toFixed(1)} ${H/2}Z`:'';
+  el.innerHTML=`<svg width="${W}" height="${H}"><line x1="0" x2="${W}" y1="${H/2}" y2="${H/2}" class="g0"/>${pts.length?`<path d="${area}" class="ga"/><path d="${line}" class="gl"/>`:''}</svg>${pts.length?'':'<p class="gempty">対局が進むと形勢の推移が表示されます</p>'}`;
 }
 const pieceHTML=(pc,rot,x)=>`<span class="pw${rot?' g':''}${x?' '+x:''}"><span class="pc${pc.p?' pro':''}">${glyph(pc)}</span></span>`;
+function arrowSVG(v){
+  const u=S.arrow;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
+  if(u[1]==='*')return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><circle cx="${vx(t.c)}" cy="${vy(t.r)}" r="40" class="ar"/><text x="${vx(t.c)}" y="${vy(t.r)-50}" class="at">打</text></svg>`;
+  const f=usiSq(u.slice(0,2));
+  return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(29,95,209,.85)"/></marker></defs><line x1="${vx(f.c)}" y1="${vy(f.r)}" x2="${vx(t.c)}" y2="${vy(t.r)}" class="al" marker-end="url(#ah)"/></svg>`;
+}
 function render(anim){
+  if(!S)return;
   const v=S.flip?1:0,idx=i=>v?8-i:i;
   $('files').innerHTML=[...Array(9)].map((_,i)=>`<span>${FW[8-idx(i)]}</span>`).join('');
   $('ranks').innerHTML=[...Array(9)].map((_,i)=>`<span>${KN[idx(i)]}</span>`).join('');
@@ -425,6 +679,7 @@ function render(anim){
     html+=`<button class="${cl.join(' ')}" data-r="${r}" data-c="${c}" aria-label="${lab}">${pc?pieceHTML(pc,pc.o!==v,S.over&&k===chk?(anim?'fall anim':'fall'):''):''}</button>`;
   }
   for(const[a,b]of[[3,3],[3,6],[6,3],[6,6]])html+=`<span class="hoshi" style="left:calc(var(--cell)*${b});top:calc(var(--ch)*${a})"></span>`;
+  html+=arrowSVG(v);
   $('board').innerHTML=html;
   const human=!S.over&&!S.thinking&&!isCpu(S.turn);
   const stand=(el,o)=>{
@@ -435,16 +690,19 @@ function render(anim){
   };
   stand($('standTop'),1-v);stand($('standBot'),v);
   const n=S.kifu.length;let st;
+  const cpuInfo=mode==='pvp'?'':` ・ CPU：${ENG.st==='ready'?(LV[S.level]||LV.pro).name+(PLANS[S.style]?'・'+PLANS[S.style].name:''):'簡易'}`;
   if(S.over)st=`${S.over.w?'後手':'先手'}の勝ち<small>まで${n}手（${S.over.why}）。「新規対局」でもう一局どうぞ。</small>`;
-  else if(S.thinking)st=`CPUが考えています…<small>${n+1}手目</small>`;
-  else st=`${S.turn?'☖ 後手':'☗ 先手'}の番${chk>=0?' <span class="chk">王手！</span>':''}<small>${n+1}手目 ・ ${S.sel?'動かす先を選んでください':'動かす駒か持ち駒を選んでください'}</small>`;
+  else if(S.thinking)st=`CPUが考えています…<small>${n+1}手目${cpuInfo}</small>`;
+  else st=`${S.turn?'☖ 後手':'☗ 先手'}の番${chk>=0?' <span class="chk">王手！</span>':''}<small>${n+1}手目${cpuInfo} ・ ${S.sel?'動かす先を選んでください':'駒か持ち駒を選んでください'}</small>`;
   $('status').innerHTML=st;
-  $('kifu').innerHTML=n?S.kifu.map((k,i)=>`<li><b>${i+1}</b>${k}</li>`).join(''):'<li class="none">まだ指し手はありません</li>';
+  $('kifu').innerHTML=n?S.kifu.map((k,i)=>{const r=S.rev[i],show=r&&!isCpu(i%2)&&r.sym;return`<li><b>${i+1}</b>${k}${show?`<em class="q-${r.cls}">${r.sym}</em>`:''}</li>`}).join(''):'<li class="none">まだ指し手はありません</li>';
   $('kifu').scrollTop=1e6;
   $('undoBtn').disabled=!S.hist.length||S.thinking||(mode!=='pvp'&&S.hist.length<2&&!isCpu(S.turn)&&!S.over&&mode==='cpu0');
   $('resignBtn').disabled=!!S.over||S.thinking;
+  $('engSt').textContent=ENG.st==='ready'?`解析エンジン：やねうら王（水匠Petite）・${ENG.th}スレッドで動作中`:ENG.st==='loading'?'解析エンジン：準備中…':'解析エンジン：未使用（簡易CPU）';
+  renderCoach();drawGraph();
   const pm=$('promo');
-  if(S.promo){const[mp,mn]=S.promo,pc=S.b[mp.fr][mp.fc];
+  if(S.promo){const[mp]=S.promo,pc=S.b[mp.fr][mp.fc];
     $('promoOpts').innerHTML=`<button data-p="1">${pieceHTML({...pc,p:true},false)}成る</button><button data-p="0">${pieceHTML(pc,false)}成らない</button>`;
     pm.hidden=false;$('promoOpts').querySelector('button').focus()}
   else pm.hidden=true;
@@ -459,6 +717,10 @@ $('board').addEventListener('click',e=>{
   }
   S.sel=pc&&pc.o===S.turn&&!(S.sel&&!S.sel.drop&&S.sel.r===r&&S.sel.c===c)?{r,c}:null;render();
 });
+$('coach').addEventListener('click',e=>{
+  const a=e.target.closest('[data-arrow]');if(a){S.arrow=S.arrow===a.dataset.arrow?null:a.dataset.arrow;render();return}
+  if(e.target.closest('#hintBtn')){S.hint=!S.hint;const an=S.an[S.kifu.length];S.arrow=S.hint&&an?an.lines[0].usi:null;render()}
+});
 const standClick=e=>{const b=e.target.closest('.hp');if(!b||b.disabled||S.promo)return;const t=b.dataset.t;S.sel=S.sel&&S.sel.drop===t?null:{drop:t};render()};
 $('standTop').addEventListener('click',standClick);$('standBot').addEventListener('click',standClick);
 $('promoOpts').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;commit(S.promo[b.dataset.p==='1'?0:1])});
@@ -466,7 +728,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){S.promo=null;S.sel=
 $('newBtn').addEventListener('click',()=>{mode=document.querySelector('input[name=mode]:checked').value;newGame()});
 $('undoBtn').addEventListener('click',undo);
 $('flipBtn').addEventListener('click',()=>{S.flip=!S.flip;render()});
-$('resignBtn').addEventListener('click',()=>{if(S.over||S.thinking)return;const loser=mode==='pvp'?S.turn:(mode==='cpu1'?0:1);S.over={w:1-loser,why:'投了'};S.sel=null;render();finish()});
+$('lvSel').addEventListener('change',e=>{setPref('shogi.lv',e.target.value);S.level=e.target.value;render()});
+$('stSel').addEventListener('change',e=>setPref('shogi.st',e.target.value));
+$('resignBtn').addEventListener('click',()=>{if(S.over||S.thinking)return;eStop();const loser=mode==='pvp'?S.turn:(mode==='cpu1'?0:1);S.over={w:1-loser,why:'投了'};S.sel=null;render();finish()});
 $('againBtn').addEventListener('click',()=>{mode=document.querySelector('input[name=mode]:checked').value;newGame()});
 $('wAlt').addEventListener('click',e=>{if(e.currentTarget.dataset.act==='undo')undo();else closeWin()});
 const sndLabel=()=>{$('sndBtn').textContent='効果音：'+(snd?'オン':'オフ');$('sndBtn').setAttribute('aria-pressed',snd)};
@@ -478,10 +742,21 @@ $('previewBtn').addEventListener('click',()=>{
   $('wStreak').textContent='3連勝中！ 通算5勝';$('wAlt').textContent='閉じる';$('wAlt').dataset.act='close';
   clearTimeout(winT);winT=setTimeout(()=>{w.hidden=false;$('againBtn').focus();fireworks();const gm=document.querySelector('.game');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake')},650);
 });
+const gro=new ResizeObserver(()=>drawGraph());gro.observe($('graph'));
 newGame();
+
+/* ---- オフライン対応 + 解析エンジン用の分離モード（サービスワーカー） ---- */
+const reloadOnce=()=>{try{const n=+(sessionStorage.getItem('coiReload')||0);if(n>=2)return;sessionStorage.setItem('coiReload',n+1)}catch(e){return}location.reload()};
+const waitForSW=()=>{ENG.st='loading';render();setTimeout(()=>{if(ENG.st==='loading'&&!ENG.mod)bootEngine()},10000)};
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){
-  addEventListener('load',()=>{try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}});
-}
+  if(window.crossOriginIsolated){try{sessionStorage.removeItem('coiReload')}catch(e){}}
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!window.crossOriginIsolated)reloadOnce()});
+  navigator.serviceWorker.register('sw.js').then(reg=>{
+    if(window.crossOriginIsolated)return bootEngine();
+    if(reg.installing||reg.waiting||!navigator.serviceWorker.controller)return waitForSW();
+    reg.update().then(()=>{if(reg.installing||reg.waiting)waitForSW();else bootEngine()}).catch(()=>bootEngine());
+  }).catch(()=>bootEngine());
+}else bootEngine();
 }
 </script>
 </body></html>
