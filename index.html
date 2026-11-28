@@ -257,7 +257,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
       </div>
       <div class="opts2">
         <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級（1手3秒）</option><option value="deep">長考（1手10秒）</option></select></label>
-        <label>CPUの戦法<select id="stSel"><option value="random">おまかせ（毎局いろいろ）</option><optgroup label="居飛車"><option value="anaguma">居飛車穴熊</option><option value="funa">舟囲い急戦</option><option value="yagura">矢倉</option><option value="bogin">棒銀</option></optgroup><optgroup label="振り飛車"><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="naka">中飛車</option><option value="mukai">向かい飛車</option></optgroup><option value="none">エンジンにまかせる</option></select></label>
+        <label>CPUの戦法<select id="stSel"><option value="random">おまかせ（毎局いろいろ）</option><optgroup label="居飛車"><option value="anaguma">居飛車穴熊</option><option value="funa">舟囲い急戦</option><option value="yagura">矢倉</option><option value="gangi">雁木</option><option value="bogin">棒銀</option><option value="migishiken">右四間飛車</option></optgroup><optgroup label="振り飛車"><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="naka">中飛車</option><option value="gokigen">ゴキゲン中飛車</option><option value="mukai">向かい飛車</option></optgroup><optgroup label="奇襲"><option value="onigoroshi">鬼殺し</option><option value="ureshino">嬉野流</option><option value="ishida">早石田</option></optgroup><option value="none">エンジンにまかせる</option></select></label>
       </div>
       <p class="eng" id="engSt"></p>
     </div>
@@ -606,6 +606,12 @@ const PLANS={
   yagura:{name:'矢倉',steps:[['P','77','76'],['S','79','68'],['P','67','66'],['S','68','77'],['P','27','26'],['G','69','78'],['K','59','69'],['G','49','58'],['G','58','67'],['K','69','79'],['P','57','56']]},
   bogin:{name:'棒銀',steps:[['P','27','26'],['P','26','25'],['P','77','76'],['S','39','38'],['S','38','27'],['S','27','26'],['K','59','68'],['G','69','78']]},
   funa:{name:'舟囲い急戦',steps:[['P','77','76'],['P','27','26'],['P','57','56'],['K','59','68'],['K','68','78'],['S','79','68'],['G','49','58'],['S','39','48'],['P','47','46'],['S','48','57']]},
+  gangi:{name:'雁木',steps:[['P','77','76'],['P','67','66'],['S','79','68'],['S','68','67'],['P','57','56'],['S','39','48'],['S','48','57'],['G','69','78'],['K','59','69'],['G','49','58'],['P','27','26'],['P','26','25']]},
+  migishiken:{name:'右四間飛車',steps:[['P','77','76'],['S','39','48'],['P','47','46'],['S','48','47'],['R','28','48'],['S','47','56'],['K','59','68'],['K','68','78'],['G','49','58'],['P','37','36'],['N','29','37']]},
+  onigoroshi:{name:'鬼殺し',slack:320,steps:[['P','77','76'],['N','89','77'],['N','77','65'],['R','28','78'],['P','76','75'],['K','59','48'],['K','48','38'],['S','39','48']]},
+  ureshino:{name:'嬉野流',slack:320,steps:[['S','79','68'],['P','57','56'],['S','68','57'],['P','27','26'],['G','69','78'],['B','88','79'],['S','57','46'],['P','26','25'],['S','46','35']]},
+  ishida:{name:'早石田',slack:280,steps:[['P','77','76'],['P','76','75'],['R','28','78'],['K','59','48'],['K','48','38'],['K','38','28'],['S','39','38'],['R','78','76'],['P','97','96'],['B','88','97'],['G','69','58'],['S','79','68']]},
+  gokigen:{name:'ゴキゲン中飛車',steps:[['P','57','56'],['P','56','55'],['R','28','58'],['P','77','76'],['K','59','48'],['K','48','38'],['K','38','28'],['S','39','38'],['S','79','68'],['G','69','78']]},
   shiken:{name:'四間飛車',steps:[['P','77','76'],['P','67','66'],['R','28','68'],...MINO,['G','69','58'],['S','79','78'],['S','78','67'],['P','47','46']]},
   sanken:{name:'三間飛車',steps:[['P','77','76'],['P','67','66'],['R','28','78'],...MINO,['G','69','58'],['S','79','68'],['P','47','46']]},
   naka:{name:'中飛車',steps:[['P','57','56'],['P','77','76'],['R','28','58'],...MINO,['S','79','68'],['G','69','78'],['P','47','46']]},
@@ -737,8 +743,9 @@ function cpuEngine(){
     const top=res.lines.length?res.lines[0].cp:0;let choice=res.best;
     if(pu&&pu!==res.best){
       const ln=res.lines.find(l=>l.pv[0]===pu);
-      if(ln){if(top-ln.cp<=PLAN_SLACK)choice=pu}
-      else{const r2=await eSearch({moves,time:500,mpv:1,sm:[pu],ok});if(!ok())return;if(r2&&r2.lines[0]&&r2.lines[0].pv[0]===pu&&top-r2.lines[0].cp<=PLAN_SLACK)choice=pu}
+      const sl=(PLANS[S.style]&&PLANS[S.style].slack)||PLAN_SLACK;
+      if(ln){if(top-ln.cp<=sl)choice=pu}
+      else{const r2=await eSearch({moves,time:500,mpv:1,sm:[pu],ok});if(!ok())return;if(r2&&r2.lines[0]&&r2.lines[0].pv[0]===pu&&top-r2.lines[0].cp<=sl)choice=pu}
     }else if(!pu&&lv.slack&&res.lines.length>1){const c=res.lines.filter(l=>l.cp>=top-lv.slack);choice=c[Math.random()*c.length|0].pv[0]}
     const m=S.legal.find(x=>toUSI(x)===choice)||S.legal.find(x=>toUSI(x)===res.best);
     S.thinking=false;
