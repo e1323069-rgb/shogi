@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="将棋">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Noto+Sans+JP:wght@400;500;700;900&family=Orbitron:wght@900&display=swap" rel="stylesheet" crossorigin="anonymous">
 <style>
 /* VOICE: 静かで端正、道場の対局盤
    IDEA: 榧の盤と駒台をそのまま画面に置く
@@ -119,37 +119,78 @@ header p{margin:0;color:var(--mute)}
 .dep{color:var(--mute);font-size:13px;font-variant-numeric:tabular-nums}
 @keyframes pulse{50%{opacity:.25}}
 @media(prefers-reduced-motion:reduce){.dot.on{animation:none}}
-/* 勝利演出 */
-.win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,rgba(90,14,6,.62),rgba(12,5,2,.88));animation:fadein .3s ease-out}
+/* 勝利演出：パチンコの大当たり風（リール→リーチ→大当たり→出玉） */
+.win{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(70,0,40,.72),rgba(5,0,10,.94));animation:fadein .2s ease-out;cursor:default}
 .win[hidden]{display:none}
-.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-.win .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:3;animation:flash .8s ease-out .38s}
-.rays{position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;background:repeating-conic-gradient(from 0deg,rgba(255,206,84,.34) 0 6deg,transparent 6deg 15deg);-webkit-mask:radial-gradient(circle,#000 0,transparent 52%);mask:radial-gradient(circle,#000 0,transparent 52%);animation:spin 16s linear infinite,fadein .8s ease-out .38s both;pointer-events:none}
-.winbox{position:relative;z-index:4;text-align:center;color:#fff;padding:24px;display:grid;justify-items:center;gap:4px}
-.seal{width:clamp(120px,28vw,176px);aspect-ratio:1;display:grid;place-items:center;background:#c8201a;color:#fff;border-radius:20px;box-shadow:inset 0 0 0 7px #c8201a,inset 0 0 0 10px rgba(255,255,255,.35),0 20px 44px rgba(0,0,0,.55);font:800 clamp(84px,19vw,122px)/1 'Shippori Mincho B1',serif;transform:rotate(-8deg);animation:stamp .42s cubic-bezier(.3,1.7,.5,1) .05s both}
-.wtitle{margin-top:14px;font:800 clamp(56px,13vw,104px)/1.05 'Shippori Mincho B1',serif;background:linear-gradient(100deg,#ffe9a0 0%,#ffc93c 30%,#fffbe8 44%,#ffc93c 58%,#e8920e 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7a3506) drop-shadow(0 12px 20px rgba(0,0,0,.55));animation:rise .55s cubic-bezier(.2,1.5,.4,1) .5s both,shine 2.2s linear 1.2s infinite}
-.wsub{font:500 17px/1.5 'Noto Sans JP';opacity:.92;animation:rise .4s ease-out .7s both}
-.streak{font:800 clamp(20px,4.5vw,26px)/1.4 'Noto Sans JP';color:#ffd65a;text-shadow:0 0 18px rgba(255,200,60,.7);animation:pop .55s cubic-bezier(.2,1.9,.4,1) 1s both}
-.streak:empty{display:none}
-.wbtns{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center;animation:rise .4s ease-out 1.2s both}
-.wbtns button{min-height:48px;padding:0 24px;border-radius:999px;border:2px solid #ffd65a;background:rgba(0,0,0,.2);color:#fff;font:700 16px 'Noto Sans JP';cursor:pointer}
+.win canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.flash,.strobe,.rainbow,.rays{position:absolute;pointer-events:none}
+.flash{inset:0;background:#fff;opacity:0;z-index:6}
+.strobe{inset:0;opacity:0;z-index:5}
+.rays{left:50%;top:44%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;opacity:0;z-index:1;background:repeating-conic-gradient(from 0deg,rgba(255,236,150,.6) 0 1.4deg,transparent 1.4deg 7deg);-webkit-mask:radial-gradient(circle,transparent 0 9%,#000 10%,transparent 62%);mask:radial-gradient(circle,transparent 0 9%,#000 10%,transparent 62%)}
+.rainbow{inset:0;opacity:0;z-index:4;padding:12px;background:conic-gradient(#ff004c,#ff9a00,#ffe600,#2bff88,#00c2ff,#7a5cff,#ff00c8,#ff004c);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.reels{display:none;position:relative;z-index:7;grid-template-columns:repeat(3,auto);gap:clamp(8px,2vw,14px);padding:clamp(12px,3vw,20px);border-radius:18px;background:linear-gradient(#3a0a3e,#14031c);box-shadow:0 0 0 4px #ffd65a,0 0 0 9px #c8201a,0 0 50px 14px rgba(255,190,60,.45)}
+.win.spin .reels{display:grid}
+.reel{width:clamp(72px,21vw,124px);height:clamp(98px,28vw,164px);border-radius:10px;display:grid;place-items:center;overflow:hidden;background:linear-gradient(#fff,#ece5d6 50%,#fff);box-shadow:inset 0 10px 14px rgba(0,0,0,.4),inset 0 -10px 14px rgba(0,0,0,.4)}
+.reel span{font:900 clamp(58px,16vw,104px)/1 'Shippori Mincho B1',serif;color:#2a2a2a;filter:blur(1.6px);transform:translateY(-4%)}
+.reel.stop span{filter:none;color:#e0141e;text-shadow:0 0 14px rgba(255,60,60,.85),0 3px 0 #7a0000;animation:rstop .32s cubic-bezier(.2,1.8,.4,1)}
+.reach{position:absolute;left:0;right:0;top:calc(100% + 18px);margin:0;text-align:center;font:900 clamp(34px,9vw,60px)/1 'Noto Sans JP',sans-serif;color:#fff;-webkit-text-stroke:2px #c8201a;opacity:0;letter-spacing:.06em}
+.win.reaching{animation:reachbg .45s ease-in-out infinite alternate}
+.win.reaching .reach{opacity:1;animation:reachtxt .3s steps(2) infinite}
+.win.reaching .reels{animation:shake .35s infinite}
+.skip{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;margin:0;text-align:center;z-index:8;color:rgba(255,255,255,.7);font:500 14px 'Noto Sans JP';display:none}
+.win.spin .skip{display:block}
+.winbox{position:relative;z-index:7;text-align:center;color:#fff;padding:20px;display:grid;justify-items:center;gap:6px}
+.win.spin .winbox{display:none}
+.jt{display:none;font:900 clamp(66px,17vw,156px)/1.02 'Noto Sans JP',sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#ff004c,#ff9a00,#ffe600,#2bff88,#00c2ff,#7a5cff,#ff00c8,#ff004c);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:3px #fff;filter:drop-shadow(0 6px 0 #5a0030) drop-shadow(0 0 22px rgba(255,255,255,.75))}
+.seal{display:none;width:clamp(120px,28vw,176px);aspect-ratio:1;place-items:center;color:#fff;border-radius:20px;font:800 clamp(84px,19vw,122px)/1 'Shippori Mincho B1',serif;transform:rotate(-8deg);background:#4a5361;box-shadow:inset 0 0 0 7px #4a5361,inset 0 0 0 10px rgba(255,255,255,.25),0 16px 36px rgba(0,0,0,.5)}
+.wtitle{font:800 clamp(34px,8vw,60px)/1.1 'Shippori Mincho B1',serif;background:linear-gradient(100deg,#ffe9a0 0%,#ffc93c 30%,#fffbe8 44%,#ffc93c 58%,#e8920e 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3506) drop-shadow(0 8px 16px rgba(0,0,0,.55))}
+.wsub{font:500 17px/1.5 'Noto Sans JP';opacity:.92}
+.chain{font:900 clamp(28px,7vw,50px)/1.15 'Noto Sans JP',sans-serif;color:#ffe600;-webkit-text-stroke:2px #c8201a;text-shadow:0 0 24px rgba(255,220,0,.9)}
+.chain small{display:block;font-size:.5em;color:#fff;-webkit-text-stroke:0;text-shadow:0 0 14px #ff00c8}
+.chain:empty,.dedama:empty,.streak:empty{display:none}
+.dedama{font:900 clamp(22px,5vw,32px)/1.2 'Orbitron','Noto Sans JP',monospace;color:#ff3b3b;background:#120004;border:2px solid #5a0010;border-radius:8px;padding:6px 16px;text-shadow:0 0 10px #ff2020,0 0 20px #ff0000;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.streak{font:700 16px/1.4 'Noto Sans JP';color:#ffd65a}
+.wbtns{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;justify-content:center}
+.wbtns button{min-height:48px;padding:0 24px;border-radius:999px;border:2px solid #ffd65a;background:rgba(0,0,0,.3);color:#fff;font:700 16px 'Noto Sans JP';cursor:pointer}
 .wbtns button.go{background:#ffd65a;color:#3a1a00}
-.win.lose{background:rgba(12,14,20,.8)}
-.win.lose .rays,.win.lose .flash{display:none}
-.win.lose .seal{background:#4a5361;box-shadow:inset 0 0 0 7px #4a5361,inset 0 0 0 10px rgba(255,255,255,.25),0 16px 36px rgba(0,0,0,.5);animation:fadein .5s ease-out both}
-.win.lose .wtitle{background:none;color:#e9edf3;filter:none;animation:rise .4s ease-out .25s both}
-.win.lose .streak{color:#c9d2de;text-shadow:none}
+/* 大当たりの瞬間 */
+.win.hit{background:radial-gradient(circle at 50% 44%,rgba(255,170,0,.6),rgba(140,0,70,.86) 46%,rgba(10,0,15,.96))}
+.win.hit .flash{animation:flash .7s ease-out}
+.win.hit .strobe{animation:strobe 1.5s steps(1) 2}
+.win.hit .rainbow{opacity:1;animation:hue 1.2s linear infinite,rbpulse .35s ease-in-out infinite alternate}
+.win.hit .rays{opacity:1;animation:spin 7s linear infinite}
+.win.hit .jt{display:block;animation:slam .55s cubic-bezier(.2,1.6,.4,1) both,rainbowtxt .9s linear infinite,throb .45s ease-in-out .7s infinite alternate}
+.win.hit .wtitle{animation:rise .45s cubic-bezier(.2,1.5,.4,1) .35s both,shine 2s linear 1s infinite}
+.win.hit .wsub{animation:rise .4s ease-out .5s both}
+.win.hit .chain{animation:pop .5s cubic-bezier(.2,1.9,.4,1) .8s both,throb .5s ease-in-out 1.4s infinite alternate}
+.win.hit .dedama{animation:pop .4s cubic-bezier(.2,1.9,.4,1) 1.1s both}
+.win.hit .streak{animation:rise .4s ease-out 1.3s both}
+.win.hit .wbtns{animation:rise .4s ease-out 1.8s both}
+/* 負けたとき（静かに） */
+.win.lose{background:rgba(12,14,20,.84)}
+.win.lose .seal{display:grid;animation:fadein .5s ease-out both}
+.win.lose .wtitle{background:none;color:#e9edf3;filter:none;font-size:clamp(44px,10vw,72px);margin-top:12px;animation:rise .4s ease-out .25s both}
+.win.lose .streak{color:#c9d2de}
 .win.lose .wbtns button{border-color:#c9d2de}.win.lose .wbtns button.go{background:#e9edf3;color:#1b2230}
-.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97) .4s}
+.shake{animation:shake .5s cubic-bezier(.36,.07,.19,.97)}
 @keyframes fadein{from{opacity:0}}
-@keyframes flash{0%{opacity:.9}100%{opacity:0}}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
 @keyframes spin{to{transform:rotate(360deg)}}
-@keyframes stamp{0%{transform:rotate(-20deg) scale(3.2);opacity:0}70%{transform:rotate(-8deg) scale(.9);opacity:1}100%{transform:rotate(-8deg) scale(1)}}
 @keyframes rise{from{transform:translateY(26px) scale(.9);opacity:0}}
 @keyframes pop{0%{transform:scale(0);opacity:0}100%{transform:scale(1)}}
 @keyframes shine{from{background-position:100% 0}to{background-position:-160% 0}}
 @keyframes shake{10%,90%{transform:translate(-2px,1px)}20%,80%{transform:translate(4px,-2px)}30%,50%,70%{transform:translate(-7px,3px)}40%,60%{transform:translate(7px,-3px)}}
-@media(prefers-reduced-motion:reduce){.drop .pw,.rays,.shake{animation:none}.seal,.wtitle,.wsub,.streak,.wbtns{animation:fadein .3s both}.win .flash{display:none}}
+@keyframes rstop{0%{transform:translateY(-40%)}100%{transform:translateY(-4%)}}
+@keyframes reachbg{from{background-color:rgba(0,0,0,0)}to{background-color:rgba(200,0,30,.45)}}
+@keyframes reachtxt{0%{color:#fff}50%{color:#ffe600}}
+@keyframes slam{0%{transform:scale(4) rotate(-12deg);opacity:0}60%{transform:scale(.9) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes rainbowtxt{to{background-position:200% 0}}
+@keyframes throb{to{transform:scale(1.06)}}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+@keyframes rbpulse{from{padding:8px}to{padding:16px}}
+/* 光の点滅は1秒に3回以下（光過敏への配慮） */
+@keyframes strobe{0%{background:#fff;opacity:.8}17%{opacity:0}33%{background:#ff00c8;opacity:.6}50%{opacity:0}67%{background:#00e1ff;opacity:.6}83%{opacity:0}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.drop .pw,.rays,.shake,.win.reaching,.win.reaching .reels,.win.reaching .reach,.win.hit .rainbow{animation:none}.win.hit .strobe,.win.hit .flash{display:none}.win.hit .jt,.win.hit .wtitle,.win.hit .wsub,.win.hit .chain,.win.hit .dedama,.win.hit .streak,.win.hit .wbtns{animation:fadein .3s both}}
 .promo{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,12,4,.35);z-index:5}
 .promo[hidden]{display:none}
 .promo .box{background:var(--panel);color:var(--ink);border-radius:10px;padding:18px 20px;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center}
@@ -236,14 +277,19 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
   </aside>
 </main>
 <div class="win" id="win" hidden role="dialog" aria-modal="true" aria-labelledby="wTitle">
-  <div class="rays"></div><canvas id="fx"></canvas><div class="flash"></div>
+  <div class="rays"></div><div class="rainbow"></div><canvas id="fx"></canvas><div class="strobe"></div><div class="flash"></div>
+  <div class="reels" aria-hidden="true"><div class="reel"><span>7</span></div><div class="reel"><span>7</span></div><div class="reel"><span>7</span></div><p class="reach">リーチ!!</p></div>
   <div class="winbox">
-    <div class="seal" id="wSeal">勝</div>
+    <div class="seal" id="wSeal">負</div>
+    <div class="jt" aria-hidden="true">大当たり</div>
     <div class="wtitle" id="wTitle">勝利</div>
     <div class="wsub" id="wSub"></div>
+    <div class="chain" id="wChain"></div>
+    <div class="dedama" id="wDedama"></div>
     <div class="streak" id="wStreak"></div>
     <div class="wbtns"><button class="go" id="againBtn">もう一局</button><button id="wAlt">盤面を見る</button></div>
   </div>
+  <p class="skip">タップでスキップ</p>
 </div>
 <script>
 {
@@ -365,35 +411,61 @@ function fanfare(off){const a=audio();if(!a)return;const t=a.currentTime+off;
   taiko(a,t+.6,.9);[523.25,659.25,783.99,1046.5,1318.5].forEach(f=>note(a,f,t+.6,1.8,'triangle',.11));
   [.75,1.15,1.6,2.1,2.7].forEach(d=>{noise(a,t+d,.35,700,.55);for(let i=0;i<4;i++)note(a,1900+Math.random()*2400,t+d+.08+i*.06,.25,'sine',.04)});
 }
+function sfxTicks(dur){const a=audio();if(!a)return;const t=a.currentTime;for(let x=0;x<dur;x+=.065)note(a,1300+Math.random()*300,t+x,.025,'square',.025)}
+function sfxStop(){const a=audio();if(!a)return;const t=a.currentTime;noise(a,t,.09,1300,1.2);note(a,160,t,.14,'square',.09);note(a,80,t,.2,'sine',.25)}
+function sfxReach(dur){const a=audio();if(!a)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain(),l=a.createOscillator(),lg=a.createGain();
+  o.type='sawtooth';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(900,t+dur);
+  l.frequency.value=14;lg.gain.value=.04;l.connect(lg).connect(g.gain);g.gain.setValueAtTime(.05,t);g.gain.linearRampToValueAtTime(.09,t+dur);g.gain.linearRampToValueAtTime(0,t+dur+.05);
+  o.connect(g).connect(a.destination);o.start(t);l.start(t);o.stop(t+dur+.1);l.stop(t+dur+.1);
+  for(let x=0;x<dur;x+=.42)taiko(a,t+x,.5)}
+function sfxJackpot(){const a=audio();if(!a)return;const t=a.currentTime;
+  [0,.42].forEach(d=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(1500,t+d);o.frequency.exponentialRampToValueAtTime(4200,t+d+.32);
+    g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.2,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.4);o.connect(g).connect(a.destination);o.start(t+d);o.stop(t+d+.45)});
+  taiko(a,t+.85,1);
+  const prog=[[523.25,659.25,783.99],[587.33,739.99,880],[659.25,830.61,987.77],[783.99,987.77,1174.66]];
+  prog.forEach((ch,i)=>{const s0=t+.9+i*.45;ch.concat(ch[0]*2).forEach((f,j)=>note(a,f,s0+j*.07,.35,'triangle',.16));note(a,ch[0]/2,s0,.4,'square',.05)});
+  [523.25,659.25,783.99,1046.5,1318.5,1568].forEach(f=>note(a,f,t+2.75,2,'triangle',.1));taiko(a,t+2.75,1);
+  for(let i=0;i<110;i++)note(a,3000+Math.random()*4000,t+1+Math.random()*4,.035,'sine',.035);
+  [1.3,1.8,2.4,3.1,3.8].forEach(d=>noise(a,t+d,.35,700,.5));
+}
+function say(text){if(!snd||!window.speechSynthesis)return;try{const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith('ja'));if(!v)return;const u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang='ja-JP';u.rate=1.15;u.pitch=1.6;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function sadTone(off){const a=audio();if(!a)return;const t=a.currentTime+off;[392,349.23,293.66].forEach((f,i)=>note(a,f,t+i*.28,.6,'triangle',.16))}
 
-/* ---- 紙吹雪と花火 ---- */
+/* ---- 紙吹雪・花火・銀玉 ---- */
 let fxRaf=0;
+const BALL=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const g=c.getContext('2d'),r=g.createRadialGradient(11,10,1,16,16,16);
+  r.addColorStop(0,'#ffffff');r.addColorStop(.25,'#e9eef3');r.addColorStop(.6,'#9aa4b0');r.addColorStop(.9,'#4b5563');r.addColorStop(1,'#2b3038');g.fillStyle=r;g.beginPath();g.arc(16,16,15.5,0,7);g.fill();return c})();
 function fireworks(){
   cancelAnimationFrame(fxRaf);
   const cv=$('fx'),dpr=Math.min(2,window.devicePixelRatio||1),W=innerWidth,H=innerHeight;
   cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,k=Math.max(.7,H/800);
-  const COLS=['#ffd65a','#ff4b3e','#ffffff','#ff9f1c','#ffe9a8','#e8262b','#8fd8ff'],P=[];
+  const COLS=['#ffd65a','#ff4b3e','#ffffff','#ff9f1c','#ff00c8','#00e1ff','#2bff88','#ffe600'],P=[];
   const conf=(x,y,vx,vy)=>P.push({k:0,x,y,vx,vy,w:6+Math.random()*7,h:9+Math.random()*10,r:Math.random()*6,vr:(Math.random()-.5)*.35,t:Math.random()*6,c:COLS[Math.random()*COLS.length|0]});
-  const cannon=()=>{const n=reduce?30:150;for(let i=0;i<n;i++){const a=Math.PI*(.27+Math.random()*.2),s=(13+Math.random()*12)*k,vx=Math.cos(a)*s,vy=-Math.sin(a)*s;i%2?conf(-10,H+10,vx,vy):conf(W+10,H+10,-vx,vy)}};
-  const burst=()=>{const x=W*(.15+Math.random()*.7),y=H*(.12+Math.random()*.35),c=COLS[Math.random()*4|0],n=reduce?20:90;
-    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(1.5+Math.random()*6.5)*k;P.push({k:1,x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:Math.random()<.2?'#fff':c,life:1,d:.01+Math.random()*.012})}};
-  const plan=reduce?[[0,cannon]]:[[0,cannon],[350,burst],[750,burst],[1200,burst],[1700,burst],[2300,burst],[2300,cannon]];
+  const cannon=()=>{const n=reduce?30:170;for(let i=0;i<n;i++){const a=Math.PI*(.27+Math.random()*.2),s=(14+Math.random()*13)*k,vx=Math.cos(a)*s,vy=-Math.sin(a)*s;i%2?conf(-10,H+10,vx,vy):conf(W+10,H+10,-vx,vy)}};
+  const burst=()=>{const x=W*(.12+Math.random()*.76),y=H*(.1+Math.random()*.38),c=COLS[Math.random()*COLS.length|0],n=reduce?20:110;
+    for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(1.5+Math.random()*7)*k;P.push({k:1,x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:Math.random()<.25?'#fff':c,life:1,d:.009+Math.random()*.012})}};
+  const ball=()=>P.push({k:2,x:Math.random()*W,y:-20,vx:(Math.random()-.5)*2.5,vy:2+Math.random()*4,r:(5+Math.random()*3)*k,b:0,life:1});
+  const plan=reduce?[[0,cannon]]:[[0,cannon],[200,burst],[450,burst],[700,burst],[1000,burst],[1300,burst],[1700,cannon],[1900,burst],[2400,burst],[2900,burst],[3400,cannon],[3600,burst]];
   const t0=performance.now();let step=0;
   const frame=now=>{
     const el=now-t0;
     while(step<plan.length&&el>=plan[step][0])plan[step++][1]();
-    if(!reduce&&el<4200&&Math.random()<.7)conf(Math.random()*W,-20,(Math.random()-.5)*2,1+Math.random()*2);
+    if(!reduce&&el<4500){if(Math.random()<.8)conf(Math.random()*W,-20,(Math.random()-.5)*2,1+Math.random()*2);for(let i=0;i<4;i++)ball()}
     g.clearRect(0,0,W,H);
     for(let i=P.length-1;i>=0;i--){const p=P[i];
       if(p.k===0){p.vy+=.28;p.vx*=.982;p.vy*=.982;if(p.vy>3.2)p.vy=3.2+(p.vy-3.2)*.85;p.x+=p.vx+Math.sin(p.t)*.6;p.y+=p.vy;p.r+=p.vr;p.t+=.09;
         if(p.y>H+40){P.splice(i,1);continue}
         g.save();g.translate(p.x,p.y);g.rotate(p.r);g.scale(Math.cos(p.t),1);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.h/2,p.w,p.h);g.restore()}
-      else{p.vy+=.05;p.vx*=.965;p.vy*=.965;p.x+=p.vx;p.y+=p.vy;p.life-=p.d;
+      else if(p.k===1){p.vy+=.05;p.vx*=.965;p.vy*=.965;p.x+=p.vx;p.y+=p.vy;p.life-=p.d;
         if(p.life<=0){P.splice(i,1);continue}
-        g.globalCompositeOperation='lighter';g.globalAlpha=p.life;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.4*k*(.5+p.life*.5),0,7);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over'}}
-    if(($('win').hidden)||(step>=plan.length&&el>4200&&!P.length)){g.clearRect(0,0,W,H);return}
+        g.globalCompositeOperation='lighter';g.globalAlpha=p.life;g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,2.6*k*(.5+p.life*.5),0,7);g.fill();g.globalAlpha=1;g.globalCompositeOperation='source-over'}
+      else{p.vy+=.38;p.x+=p.vx;p.y+=p.vy;
+        if(p.y>H-p.r){p.y=H-p.r;p.vy*=-.45;p.vx*=.85;p.b++;if(p.b>3)p.life-=.06}
+        if(p.x<p.r||p.x>W-p.r)p.vx*=-.8;
+        if(p.life<=0||p.b>12){P.splice(i,1);continue}
+        g.globalAlpha=Math.max(0,p.life);g.drawImage(BALL,p.x-p.r,p.y-p.r,p.r*2,p.r*2);g.globalAlpha=1}}
+    if(($('win').hidden)||(step>=plan.length&&el>4500&&!P.length)){g.clearRect(0,0,W,H);return}
     fxRaf=requestAnimationFrame(frame);
   };
   fxRaf=requestAnimationFrame(frame);
@@ -404,31 +476,61 @@ let ST={w:0,s:0,b:0};
 try{Object.assign(ST,JSON.parse(localStorage.getItem('shogi.stats')||'{}'))}catch(e){}
 const saveST=()=>{try{localStorage.setItem('shogi.stats',JSON.stringify(ST))}catch(e){}};
 
-let winT=0;
+let winT=0,jpTimers=[],spinInt=0,countRaf=0;
+function clearJP(){clearTimeout(winT);jpTimers.forEach(clearTimeout);jpTimers=[];clearInterval(spinInt);cancelAnimationFrame(countRaf);cancelAnimationFrame(fxRaf);try{speechSynthesis.cancel()}catch(e){}}
+/* パチンコの大当たり風：リール回転 → リーチ → 7がそろって大当たり → 出玉 */
+function jackpot(info){
+  clearJP();
+  const w=$('win'),reels=[...w.querySelectorAll('.reel')],SYM=['7','勝','王','★','金','飛','角','3','5','龍'],stopped=[0,0,0];
+  $('wTitle').textContent=info.title;$('wSub').textContent=info.sub;
+  $('wChain').innerHTML=info.chain||'';$('wDedama').textContent='';$('wStreak').textContent=info.streak||'';
+  $('wAlt').textContent=info.alt||'盤面を見る';$('wAlt').dataset.act='close';
+  reels.forEach(r=>{r.classList.remove('stop');r.firstChild.textContent='7'});
+  w.className='win spin';w.hidden=false;
+  const T=(ms,f)=>jpTimers.push(setTimeout(f,ms));
+  spinInt=setInterval(()=>reels.forEach((r,i)=>{if(!stopped[i])r.firstChild.textContent=SYM[Math.random()*SYM.length|0]}),55);
+  sfxTicks(2.7);
+  const stop=i=>{if(stopped[i])return;stopped[i]=1;reels[i].firstChild.textContent='7';reels[i].classList.add('stop');sfxStop()};
+  const hit=()=>{
+    if(w.classList.contains('hit'))return;
+    jpTimers.forEach(clearTimeout);jpTimers=[];clearInterval(spinInt);[0,1,2].forEach(stop);
+    w.className='win hit';sfxJackpot();T(900,()=>say('大当たり'));
+    try{navigator.vibrate&&navigator.vibrate([90,50,90,50,300])}catch(e){}
+    fireworks();
+    const gm=document.querySelector('.game');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake');
+    const goal=info.dedama,t0=performance.now()+1100;
+    const tick=now=>{const x=Math.min(1,Math.max(0,(now-t0)/2600)),v=Math.round(goal*(1-(1-x)**3)/10)*10;$('wDedama').textContent=`出玉 ${v.toLocaleString()} 発`;if(x<1)countRaf=requestAnimationFrame(tick)};
+    countRaf=requestAnimationFrame(tick);
+    $('againBtn').focus();
+  };
+  w._skip=hit;
+  T(750,()=>stop(0));
+  T(1250,()=>{stop(1);w.classList.add('reaching');sfxReach(1.45);say('リーチ')});
+  T(2750,()=>{stop(2);hit()});
+}
 function finish(){
   const o=S.over,humanWin=mode==='pvp'||!isCpu(o.w),n=S.kifu.length;
-  let streak='';
+  let streak='',chain='',dedama=1500+Math.floor(Math.random()*50)*10;
   if(mode!=='pvp'){
-    if(humanWin){ST.w++;ST.s++;const best=ST.s>ST.b;if(best)ST.b=ST.s;streak=ST.w===1?'初勝利！おめでとう！':(ST.s>=2?`${ST.s}連勝中！`:'')+` 通算${ST.w}勝`+(best&&ST.s>=2?' ・ 自己ベスト更新':'')}
+    if(humanWin){ST.w++;ST.s++;const best=ST.s>ST.b;if(best)ST.b=ST.s;
+      chain=ST.s>=2?`${ST.s}連チャン!!<small>確変継続中</small>`:(ST.w===1?'初当たり!!<small>確変突入</small>':'確変突入!!');
+      streak=`通算${ST.w}勝`+(best&&ST.s>=2?' ・ 自己ベスト更新':'');dedama+=ST.s*1500}
     else{const lost=ST.s;ST.s=0;streak=lost>=2?`${lost}連勝でストップ`:`通算${ST.w}勝`}
     saveST();
   }
-  humanWin?fanfare(.55):sadTone(.5);
+  const why=o.why==='詰み'?(humanWin?'詰み':'詰まされました'):(humanWin?'相手の投了':'投了');
+  if(humanWin){
+    const title=mode==='pvp'?(o.w?'後手の勝ち':'先手の勝ち'):'勝利！';
+    clearJP();winT=setTimeout(()=>jackpot({title,sub:`まで${n}手で${why}`,chain,streak,dedama}),350);
+    return;
+  }
+  sadTone(.5);
   const w=$('win');
-  w.classList.toggle('lose',!humanWin);
-  $('wSeal').textContent=humanWin?'勝':'負';
-  $('wTitle').textContent=humanWin?(mode==='pvp'?(o.w?'後手の勝ち':'先手の勝ち'):'勝利'):'惜しい！';
-  $('wSub').textContent=`まで${n}手で${o.why==='詰み'?(humanWin?'詰み':'詰まされました'):(humanWin?'相手の投了':'投了')}`;
-  $('wStreak').textContent=streak;
-  $('wAlt').textContent=humanWin?'盤面を見る':(o.why==='詰み'?'待った（やり直す）':'盤面を見る');
-  $('wAlt').dataset.act=humanWin||o.why!=='詰み'?'close':'undo';
-  clearTimeout(winT);
-  winT=setTimeout(()=>{
-    w.hidden=false;$('againBtn').focus();
-    if(humanWin){fireworks();const gm=document.querySelector('.game');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake')}
-  },humanWin?650:500);
+  $('wTitle').textContent='惜しい！';$('wSub').textContent=`まで${n}手で${why}`;$('wChain').innerHTML='';$('wDedama').textContent='';$('wStreak').textContent=streak;
+  $('wAlt').textContent=o.why==='詰み'?'待った（やり直す）':'盤面を見る';$('wAlt').dataset.act=o.why==='詰み'?'undo':'close';
+  clearJP();winT=setTimeout(()=>{w.className='win lose';w.hidden=false;$('againBtn').focus()},500);
 }
-function closeWin(){clearTimeout(winT);cancelAnimationFrame(fxRaf);$('win').hidden=true}
+function closeWin(){clearJP();const w=$('win');w.hidden=true;w.className='win'}
 
 /* ---- USI形式との変換 ---- */
 const RK='abcdefghi';
@@ -786,12 +888,8 @@ $('wAlt').addEventListener('click',e=>{if(e.currentTarget.dataset.act==='undo')u
 const sndLabel=()=>{$('sndBtn').textContent='効果音：'+(snd?'オン':'オフ');$('sndBtn').setAttribute('aria-pressed',snd)};
 $('sndBtn').addEventListener('click',()=>{snd=!snd;try{localStorage.setItem('shogi.snd',snd?'1':'0')}catch(e){}sndLabel();if(snd)clack()});
 sndLabel();
-$('previewBtn').addEventListener('click',()=>{
-  fanfare(.55);const w=$('win');w.classList.remove('lose');
-  $('wSeal').textContent='勝';$('wTitle').textContent='勝利';$('wSub').textContent='まで87手で詰み（プレビュー）';
-  $('wStreak').textContent='3連勝中！ 通算5勝';$('wAlt').textContent='閉じる';$('wAlt').dataset.act='close';
-  clearTimeout(winT);winT=setTimeout(()=>{w.hidden=false;$('againBtn').focus();fireworks();const gm=document.querySelector('.game');gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake')},650);
-});
+$('previewBtn').addEventListener('click',()=>{audio();jackpot({title:'勝利！',sub:'まで87手で詰み（プレビュー）',chain:'3連チャン!!<small>確変継続中</small>',streak:'通算5勝 ・ 自己ベスト更新',dedama:6280,alt:'閉じる'})});
+$('win').addEventListener('click',e=>{const w=$('win');if(w.classList.contains('spin')&&!e.target.closest('button')&&w._skip)w._skip()});
 const gro=new ResizeObserver(()=>drawGraph());gro.observe($('graph'));
 const wideMQ=matchMedia('(min-width:900px),(orientation:landscape) and (min-width:640px)');
 const placeCoach=()=>{const c=$('coach');if(wideMQ.matches)$('side').prepend(c);else $('standBot').after(c)};
