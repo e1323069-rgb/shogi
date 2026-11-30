@@ -706,7 +706,7 @@ function drive(){
     else cpuBuiltin();
   }else if(ENG.st==='ready')analyzeHere();
 }
-/* その場で最善手を更新し続ける（思考中の情報を0.25秒ごとに反映） */
+/* その場で最善手を更新し続ける（思考中の情報を1秒ごとに反映。盤上の矢印は自動では出さない） */
 function liveFeed(g,ply,sn,who){
   let raw=null,t=null;
   const flush=()=>{t=null;if(S!==g||!raw)return;
@@ -717,7 +717,7 @@ function liveFeed(g,ply,sn,who){
     if(S.kifu.length===ply)S.evals[ply]=lines[0].cp;
     refreshLive();
   };
-  return lines=>{raw=lines.slice();if(!t)t=setTimeout(flush,250)};
+  return lines=>{raw=lines.slice();if(!t)t=setTimeout(flush,1000)};
 }
 function refreshLive(){renderCoach();drawGraph();updateArrow()}
 function updateArrow(){const bd=$('board'),old=bd.querySelector('.arrows');if(old)old.remove();bd.insertAdjacentHTML('beforeend',arrowSVG(S.flip?1:0))}
@@ -807,8 +807,7 @@ function drawGraph(){
 }
 const pieceHTML=(pc,rot,x)=>`<span class="pw t${pc.t}${rot?' g':''}${x?' '+x:''}"><span class="pc${pc.p?' pro':''}">${glyph(pc)}</span></span>`;
 function arrowSVG(v){
-  const L=S.live&&S.live.ply===S.kifu.length&&!S.over&&showLive&&S.live.lines.length?S.live.lines[0].usi:null;
-  const u=S.arrow||L;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
+  const u=S.arrow;if(!u)return'';const t=usiSq(u.slice(2,4)),vx=c=>((v?8-c:c)+.5)*100,vy=r=>((v?8-r:r)+.5)*109;
   if(u[1]==='*')return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><circle cx="${vx(t.c)}" cy="${vy(t.r)}" r="40" class="ar"/><text x="${vx(t.c)}" y="${vy(t.r)-50}" class="at">打</text></svg>`;
   const f=usiSq(u.slice(0,2));
   return`<svg class="arrows" viewBox="0 0 900 981" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(29,95,209,.85)"/></marker></defs><line x1="${vx(f.c)}" y1="${vy(f.r)}" x2="${vx(t.c)}" y2="${vy(t.r)}" class="al" marker-end="url(#ah)"/></svg>`;
