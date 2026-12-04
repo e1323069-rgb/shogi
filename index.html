@@ -256,7 +256,7 @@ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-i
         <button id="sndBtn" aria-pressed="true">効果音：オン</button>
       </div>
       <div class="opts2">
-        <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級（1手3秒）</option><option value="deep">長考（1手10秒）</option></select></label>
+        <label>CPUの強さ<select id="lvSel"><option value="coach">指導（少し手加減）</option><option value="strong">強い</option><option value="pro">プロ級（1手3秒）</option><option value="deep">長考（1手10秒）</option><option value="max">超長考（1手30秒）</option></select></label>
         <label>CPUの戦法<select id="stSel"><option value="random">おまかせ（毎局いろいろ）</option><optgroup label="居飛車"><option value="anaguma">居飛車穴熊</option><option value="funa">舟囲い急戦</option><option value="yagura">矢倉</option><option value="gangi">雁木</option><option value="bogin">棒銀</option><option value="migishiken">右四間飛車</option></optgroup><optgroup label="振り飛車"><option value="shiken">四間飛車</option><option value="sanken">三間飛車</option><option value="naka">中飛車</option><option value="gokigen">ゴキゲン中飛車</option><option value="mukai">向かい飛車</option></optgroup><optgroup label="奇襲"><option value="onigoroshi">鬼殺し</option><option value="ureshino">嬉野流</option><option value="ishida">早石田</option></optgroup><option value="none">エンジンにまかせる</option></select></label>
       </div>
       <p class="eng" id="engSt"></p>
@@ -514,7 +514,7 @@ function finish(){
     if(humanWin){ST.w++;ST.s++;const best=ST.s>ST.b;if(best)ST.b=ST.s;
       chain=ST.s>=2?`${ST.s}連勝!!<small>${ST.s>=5?'もう誰にも止められない':ST.s>=3?'勢いが止まらない':'この調子でもう一局'}</small>`:(ST.w===1?'初勝利!!<small>おめでとう！</small>':'勝ち!!<small>ここから連勝だ</small>');
       streak=`通算${ST.w}勝`+(best&&ST.s>=2?' ・ 連勝記録更新':'');
-      const base={coach:500,strong:1000,pro:2000,deep:3000}[S.level]||1000,gain=Math.round(base*(1+.5*(ST.s-1))/10)*10,from=ST.pt||0;
+      const base={coach:500,strong:1000,pro:2000,deep:3000,max:4000}[S.level]||1000,gain=Math.round(base*(1+.5*(ST.s-1))/10)*10,from=ST.pt||0;
       ST.pt=from+gain;pts={gain,from,to:ST.pt}}
     else{const lost=ST.s;ST.s=0;streak=lost>=2?`${lost}連勝でストップ`:`通算${ST.w}勝`}
     saveST();
@@ -540,7 +540,7 @@ const usiSq=s=>({c:9-(+s[0]),r:s.charCodeAt(1)-97});
 
 /* ---- 解析エンジン：やねうら王（水匠Petite評価関数, WebAssembly） ---- */
 const EBASE='https://cdn.jsdelivr.net/npm/@mizarjp/yaneuraou.k-p@7.6.3-alpha.0/lib/';
-const ENG={st:'off',why:'',mod:null,cur:null,wait:null,th:1,chain:Promise.resolve()};
+const ENG={st:'off',why:'',mod:null,cur:null,wait:null,th:1,hash:64,chain:Promise.resolve()};
 const eSend=c=>ENG.mod.postMessage(c);
 function eWait(tok,ms){return new Promise((ok,ng)=>{const t=setTimeout(()=>{ENG.wait=null;ng(new Error(tok+'待ちタイムアウト'))},ms);ENG.wait={tok,ok:()=>{clearTimeout(t);ENG.wait=null;ok()}}})}
 function eLine(raw){
@@ -574,8 +574,11 @@ async function bootEngine(){
     const mod=await window.YaneuraOu_K_P({locateFile:f=>f.endsWith('.wasm')?wasm:f.endsWith('.worker.js')?wk:f,mainScriptUrlOrBlob:js});
     ENG.mod=mod;mod.addMessageListener(eLine);
     eSend('usi');await eWait('usiok',20000);
-    ENG.th=Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)-1));
-    for(const[k,v]of[['Threads',ENG.th],['USI_Hash',64],['PvInterval',0],['ConsiderationMode','true'],['NetworkDelay',0],['NetworkDelay2',0]])eSend(`setoption name ${k} value ${v}`);
+    // パソコンはCPUのコアとメモリを多めに使って強く、スマホは発熱と電池を考えて控えめに
+    const pc=!matchMedia('(pointer:coarse)').matches,hc=navigator.hardwareConcurrency||2,mem=navigator.deviceMemory||8;
+    ENG.th=Math.max(1,Math.min(pc?16:4,hc-1));
+    ENG.hash=pc?(mem>=8?512:256):64;
+    for(const[k,v]of[['Threads',ENG.th],['USI_Hash',ENG.hash],['PvInterval',0],['ConsiderationMode','true'],['NetworkDelay',0],['NetworkDelay2',0]])eSend(`setoption name ${k} value ${v}`);
     eSend('isready');await eWait('readyok',40000);
     eSend('usinewgame');
     ENG.st='ready';S.thinking=false;render();drive();
@@ -598,7 +601,7 @@ function eSearch(o){
 const eStop=()=>{if(ENG.cur&&ENG.mod)eSend('stop')};
 
 /* ---- CPUの強さと振り飛車の作戦 ---- */
-const LV={coach:{time:700,mpv:4,slack:180,name:'指導'},strong:{time:1200,mpv:1,slack:0,name:'強い'},pro:{time:3000,mpv:1,slack:0,name:'プロ級'},deep:{time:10000,mpv:1,slack:0,name:'長考'}};
+const LV={coach:{time:700,mpv:4,slack:180,name:'指導'},strong:{time:1200,mpv:1,slack:0,name:'強い'},pro:{time:3000,mpv:1,slack:0,name:'プロ級'},deep:{time:10000,mpv:1,slack:0,name:'長考'},max:{time:30000,mpv:1,slack:0,name:'超長考'}};
 const PLAN_SLACK=120;
 const MINO=[['K','59','48'],['K','48','38'],['K','38','28'],['S','39','38'],['P','17','16']];
 const PLANS={
@@ -854,7 +857,7 @@ function render(anim){
   $('kifu').scrollTop=1e6;
   $('undoBtn').disabled=!S.hist.length||S.thinking||(mode!=='pvp'&&S.hist.length<2&&!isCpu(S.turn)&&!S.over&&mode==='cpu0');
   $('resignBtn').disabled=!!S.over||S.thinking;
-  $('engSt').textContent=ENG.st==='ready'?`解析エンジン：やねうら王（水匠Petite）・${ENG.th}スレッドで動作中`:ENG.st==='loading'?'解析エンジン：準備中…':'解析エンジン：未使用（簡易CPU）';
+  $('engSt').textContent=ENG.st==='ready'?`解析エンジン：やねうら王（水匠Petite）・${ENG.th}スレッド・ハッシュ${ENG.hash}MBで動作中`:ENG.st==='loading'?'解析エンジン：準備中…':'解析エンジン：未使用（簡易CPU）';
   renderCoach();drawGraph();
   const pm=$('promo');
   if(S.promo){const[mp]=S.promo,pc=S.b[mp.fr][mp.fc];
